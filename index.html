@@ -115,9 +115,6 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 14px; colo
 .bar > span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
 .big { font-size: 26px; font-weight: 700; }
 .hist { display: flex; gap: 14px; font-size: 13px; color: var(--ink-2); margin-top: 6px; flex-wrap: wrap; }
-.pledges { list-style: none; padding: 0; margin: 8px 0 0; font-size: 15px; }
-.pledges li { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px solid var(--line); }
-.pledges li:first-child { border-top: 0; }
 label.check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
 label.check input { margin-top: 3px; }
 .money { display: flex; align-items: center; gap: 6px; }
@@ -127,6 +124,16 @@ label.check input { margin-top: 3px; }
 .src-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
 .src-row:first-child { border-top: 0; padding-top: 0; }
 .page-seg { margin: 4px 0 8px; background: var(--surface); }
+.buy-card { padding: 0; overflow: hidden; }
+.buy-head { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; border: 0; background: none; padding: 12px 14px 6px; cursor: pointer; }
+.buy-head .grow { flex: 1; min-width: 0; }
+.buy-head .name { font-weight: 600; }
+.buy-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 14px; }
+.buy-card .picks, .buy-card .hint, .buy-card .wish-actions { margin-left: 14px; margin-right: 14px; }
+.buy-card .wish-actions { margin-bottom: 12px; }
+.picks { list-style: none; padding: 0; margin-top: 8px; margin-bottom: 0; font-size: 15px; }
+.picks li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.budget-line { display: flex; align-items: center; gap: 4px; font-size: 14px; }
 .privacy { font-size: 13px; color: var(--ok); background: var(--ok-soft); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
 </style>
 </head>
@@ -148,7 +155,7 @@ label.check input { margin-top: 3px; }
 
 <script>
 (() => {
-  const KEY = 'giftprofile.v2';
+  const KEY = 'giftprofile.v4';
   const DAY = 864e5;
   const pad = n => String(n).padStart(2, '0');
   const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
@@ -161,11 +168,13 @@ label.check input { margin-top: 3px; }
     return {
       viewer: 'olly',
       order: ['olly', 'mum', 'dad', 'sam'],
+      // Each buyer's private budget per person, keyed 'buyer:person'
+      budgets: { 'olly:mum': 60, 'olly:dad': 80 },
       people: {
         olly: {
           name: 'Olly', color: '#b4462f', birthday: mmdd(150),
           history: [{ year: 2023, total: 380 }, { year: 2024, total: 420 }, { year: 2025, total: 450 }],
-          pot: null,
+          guide: null,
           events: ['Running my first half marathon in April'], social: ['Strava'], shareRecs: true, dismissed: [], recRes: {},
           about: { sizes: 'T-shirt M · jeans 32/32 · shoes UK 9', colours: 'Navy, olive, grey', brands: 'Patagonia, Muji, Uniqlo', treats: 'Sports massage, good coffee, the Lake District' },
           dont: ['Scented candles', 'Novelty socks', 'Already own AirPods'],
@@ -180,7 +189,7 @@ label.check input { margin-top: 3px; }
         mum: {
           name: 'Mum', color: '#3f6f8f', birthday: mmdd(20),
           history: [{ year: 2023, total: 300 }, { year: 2024, total: 340 }, { year: 2025, total: 310 }],
-          pot: { open: true, purpose: 'A spa weekend away', target: 320, showTarget: true, pledges: [{ by: 'dad', amount: 100 }] },
+          guide: null,
           events: ['Retiring in March'], social: ['Pinterest'], shareRecs: true, dismissed: [], recRes: {},
           about: { sizes: 'Dress 12 · gloves S · shoes UK 5', colours: 'Soft blues, cream', brands: 'Boden, Crabtree & Evelyn', treats: 'Spa days, afternoon tea, garden centres' },
           dont: ['Chocolate', 'Ornaments', 'Anything lavender'],
@@ -194,7 +203,7 @@ label.check input { margin-top: 3px; }
         dad: {
           name: 'Dad', color: '#4d7a45', birthday: mmdd(10),
           history: [{ year: 2023, total: 260 }, { year: 2024, total: 300 }, { year: 2025, total: 280 }],
-          pot: null,
+          guide: null,
           events: [], social: [], shareRecs: true, dismissed: [], recRes: {},
           about: { sizes: 'Jumper L · shoes UK 10 wide', colours: 'Green, brown, navy', brands: 'Rohan, Barbour', treats: 'Cricket, real ale, long walks' },
           dont: ['Aftershave', 'Gadgets with apps'],
@@ -208,7 +217,7 @@ label.check input { margin-top: 3px; }
         sam: {
           name: 'Sam', color: '#7a4f8f', birthday: mmdd(90),
           history: [{ year: 2023, total: 200 }, { year: 2024, total: 240 }, { year: 2025, total: 260 }],
-          pot: { open: true, purpose: 'Deposit for our first home', target: 250, showTarget: false, pledges: [] },
+          guide: null,
           events: ['Moving into our first flat'], social: ['Instagram'], shareRecs: true, dismissed: [], recRes: {},
           about: { sizes: 'Top S · shoes UK 6', colours: 'Mustard, black', brands: 'Arket, COS', treats: 'Gigs, plants, brunch' },
           dont: ['Fast fashion', 'Bath sets'],
@@ -227,7 +236,7 @@ label.check input { margin-top: 3px; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
   // UI-only state
-  let tab = 'me';         // me (wishes) | recs | family | nudges
+  let tab = 'buy';        // buy | me (wishes) | recs | nudges
   let viewing = null;     // person id when looking at someone's profile
   let seg = 'wishes';     // wishes | recs, when looking at someone's profile
   let addType = 'idea';
@@ -263,15 +272,20 @@ label.check input { margin-top: 3px; }
     if (!h.length) return 0;
     return Math.round(h.reduce((s, x) => s + x.total, 0) / h.length / 10) * 10;
   }
-  const pledged = pot => pot.pledges.reduce((s, x) => s + x.amount, 0);
-  const myPledge = id => { const pot = P(id).pot; return pot && pot.pledges.find(x => x.by === state.viewer); };
-  // A fair share for the viewer: what's left, split across givers who haven't chipped in yet
-  function fairShare(id) {
-    const pot = P(id).pot, left = Math.max(pot.target - pledged(pot), 0);
-    const waiting = state.order.filter(g => g !== id && !pot.pledges.some(x => x.by === g)).length || 1;
-    return Math.max(Math.round(left / waiting / 5) * 5, 5);
+  // ---------- Buyer budgets (private to each buyer) ----------
+  const BAND_MIN = { '£': 0, '££': 30, '£££': 100 };
+  const priceOf = x => { const n = parseFloat(String(x.price || '').replace(/[^0-9.]/g, '')); return isNaN(n) ? (x.band ? BAND_MIN[x.band] : null) : n; };
+  const budgetFor = pid => (state.budgets || {})[`${state.viewer}:${pid}`];
+  const overBudget = (x, pid) => { const b = budgetFor(pid), pr = priceOf(x); return b != null && pr != null && pr > b; };
+  const byBudget = pid => (a, b) => (overBudget(a, pid) ? 1 : 0) - (overBudget(b, pid) ? 1 : 0);
+  const overTag = (x, pid) => overBudget(x, pid) ? `<span class="status taken" style="font-size:12px;padding:2px 8px">Over your budget</span>` : '';
+  function budgetLine(pid) {
+    const b = budgetFor(pid);
+    return `<div class="budget-line">${b != null
+      ? `<span>Your budget: <strong>${money(b)}</strong></span><button class="btn ghost small" data-action="edit-budget" data-id="${pid}">Change</button>`
+      : `<span class="muted">No budget set</span><button class="btn ghost small" data-action="edit-budget" data-id="${pid}">Set a budget</button>`}</div>`;
   }
-  const pct = pot => Math.min(100, Math.round(pledged(pot) / pot.target * 100));
+
   const yearsLabel = h => h.length ? (h.length > 1 ? `${h[0].year}–${h[h.length - 1].year}` : `${h[0].year}`) : '';
 
   // ---------- Recommendations ----------
@@ -362,7 +376,6 @@ label.check input { margin-top: 3px; }
     const w = P(id).wishes.filter(w => w.res && w.res.by === state.viewer).map(x => x.res).concat(recRes).map(res => ({ res }));
     if (w.some(x => x.res.status === 'bought')) return { text: 'Bought', cls: 'mine' };
     if (w.length) return { text: 'Reserved', cls: 'mine' };
-    if (myPledge(id)) return { text: 'Chipped in', cls: 'mine' };
     return { text: 'No idea yet', cls: 'taken' };
   }
 
@@ -373,7 +386,7 @@ label.check input { margin-top: 3px; }
 
     const nudgeCount = nudges().length;
     $('tabs').innerHTML = [
-      ['me', '🎁', 'Wishes'], ['recs', '✨', 'Recommended'], ['family', '👪', 'Family'], ['nudges', '🔔', 'Nudges']
+      ['buy', '🛍️', 'Buying'], ['me', '🎁', 'Wishes'], ['recs', '✨', 'Recommended'], ['nudges', '🔔', 'Nudges']
     ].map(([k, i, l]) => `<button data-action="tab" data-tab="${k}" ${tab === k && !viewing ? 'aria-current="page"' : ''}>
       <span class="ico" aria-hidden="true">${i}</span><span>${l}${k === 'nudges' && nudgeCount ? `<span class="badge-dot">${nudgeCount}</span>` : ''}</span></button>`).join('');
 
@@ -382,7 +395,7 @@ label.check input { margin-top: 3px; }
     if (viewing) return renderTheirs(viewing);
     if (tab === 'me') return renderMine();
     if (tab === 'recs') return renderRecsMine();
-    if (tab === 'family') return renderFamily();
+    if (tab === 'buy') return renderBuying();
     return renderNudges();
   }
 
@@ -422,7 +435,7 @@ label.check input { margin-top: 3px; }
         <div class="muted">Birthday ${fmtDate(nextDate(p.birthday))} · next: ${occ.label} ${daysLabel(daysUntil(occ.date))}</div></div>
       </section>
 
-      ${potMine(p)}
+      ${guideMine(p)}
 
       <section>
         <h2>Wishes <span class="muted" style="text-transform:none;letter-spacing:0">${p.wishes.length}</span></h2>
@@ -452,67 +465,52 @@ label.check input { margin-top: 3px; }
       </section>`;
   }
 
-  function potMine(p) {
+  // Receiver-only gift guide: roughly what the family spends, to help decide what to ask for.
+  // Givers never see it and are free to spend more.
+  function guideMine(p) {
     const sug = suggestedPot(state.viewer), h = p.history || [];
-    const basis = sug ? `Your family spent an average of ${money(sug)} a year on your gifts (${yearsLabel(h)}).` : '';
-    if (!p.pot) return `<section>
-      <h2>Gift pot</h2>
-      <div class="card">
-        <div style="font-weight:600">Rather have one big thing than lots of small ones?</div>
-        <p class="muted" style="margin:4px 0 10px">Open a pot and family can chip in towards it instead of buying separate gifts.</p>
-        ${sug ? `<div class="muted">Suggested pot</div><div class="big">${money(sug)}</div>
-          <div class="hint">${basis}</div>
-          <div class="hist">${h.map(x => `<span>${x.year}: ${money(x.total)}</span>`).join('')}</div>` : ''}
-        <div class="wish-actions"><button class="btn primary" data-action="edit-pot">Set up a pot</button></div>
-      </div></section>`;
-    const pot = p.pot, got = pledged(pot), n = pot.pledges.length;
+    const amount = p.guide ?? sug;
+    if (!amount) return `<section><h2>My gift guide</h2><div class="card"><p class="muted" style="margin:0 0 8px">Set roughly what your family spends on your gifts, to help you decide what to ask for.</p><button class="btn small" data-action="edit-guide">Set a guide</button></div></section>`;
+    // Typical value per price band, for a rough total (buyer budgets use the band's lower edge instead)
+    const BAND_MID = { '£': 20, '££': 60, '£££': 150 };
+    const estimate = w => { const n = parseFloat(String(w.price || '').replace(/[^0-9.]/g, '')); return isNaN(n) ? (w.band ? BAND_MID[w.band] : null) : n; };
+    const priced = p.wishes.map(estimate).filter(x => x != null);
+    const total = priced.reduce((s, x) => s + x, 0), unpriced = p.wishes.length - priced.length;
+    const used = Math.min(100, Math.round(total / amount * 100)), left = amount - total;
     return `<section>
-      <h2>My gift pot <span class="status ${pot.open ? 'mine' : 'taken'}" style="text-transform:none;letter-spacing:0">${pot.open ? 'Open' : 'Paused'}</span></h2>
+      <h2>My gift guide <button class="btn ghost small" data-action="edit-guide">Change</button></h2>
       <div class="card pot">
-        <div class="pot-title"><span>${esc(pot.purpose)}</span><span>${money(pot.target)}</span></div>
-        <div class="bar" role="progressbar" aria-valuenow="${pct(pot)}" aria-valuemin="0" aria-valuemax="100" aria-label="Pot progress"><span style="width:${pct(pot)}%"></span></div>
-        <div class="muted">${money(got)} pledged${n ? ` by ${n} ${n === 1 ? 'person' : 'people'}` : ' so far'} · ${pot.showTarget ? 'givers can see the target' : 'target hidden from givers'}</div>
-        <p class="hint">You see the total, never who gave what. ${sug ? `Suggested from your history: ${money(sug)}.` : ''}</p>
-        <div class="wish-actions">
-          <button class="btn small" data-action="edit-pot">Edit</button>
-          <button class="btn small" data-action="toggle-pot">${pot.open ? 'Pause pot' : 'Reopen pot'}</button>
-          <button class="btn ghost small" data-action="close-pot">Close pot</button>
-        </div>
+        <div class="pot-title"><span>Your family usually spends about</span><span>${money(amount)}</span></div>
+        <div class="muted">a year on your gifts${p.guide != null ? ' (your own figure)' : sug ? ` · average of ${yearsLabel(h)}: ${h.map(x => money(x.total)).join(', ')}` : ''}</div>
+        <div class="bar" role="progressbar" aria-valuenow="${used}" aria-valuemin="0" aria-valuemax="100" aria-label="Your wishes against your guide"><span style="width:${used}%"></span></div>
+        <div>${left >= 0
+          ? `Your wishes come to about ${money(total)}, so there's room for about ${money(left)} more.`
+          : `Your wishes come to about ${money(total)}, ${money(-left)} more than usual. That's fine: mark your favourites ❤️ so givers know what matters most.`}</div>
+        ${unpriced ? `<div class="muted">${unpriced} wish${unpriced > 1 ? 'es have' : ' has'} no price yet.</div>` : ''}
+        <p class="hint">Just a guide for you when deciding what to ask for. Your family never sees it, and they're free to spend more.</p>
       </div></section>`;
   }
 
-  function potTheirs(id) {
-    const p = P(id), pot = p.pot;
-    if (!pot || !pot.open) return '';
-    const got = pledged(pot), mine = myPledge(id);
-    return `<section>
-      <h2>${esc(p.name)}'s gift pot</h2>
-      <div class="card pot">
-        <div class="pot-title"><span>${esc(pot.purpose)}</span>${pot.showTarget ? `<span>${money(pot.target)}</span>` : ''}</div>
-        ${pot.showTarget
-          ? `<div class="bar" role="progressbar" aria-valuenow="${pct(pot)}" aria-valuemin="0" aria-valuemax="100" aria-label="Pot progress"><span style="width:${pct(pot)}%"></span></div>
-             <div class="muted">${money(got)} pledged · ${money(Math.max(pot.target - got, 0))} to go</div>`
-          : `<div class="muted" style="margin-top:6px">${money(got)} pledged so far</div>`}
-        ${pot.pledges.length ? `<ul class="pledges">${pot.pledges.map(x => `<li><span>${x.by === state.viewer ? 'You' : esc(P(x.by).name)}</span><span>${money(x.amount)}</span></li>`).join('')}</ul>` : ''}
-        ${mine
-          ? `<div class="wish-actions"><span class="status mine">You're putting in ${money(mine.amount)}</span><button class="btn ghost small" data-action="unpledge" data-id="${id}">Remove</button></div>`
-          : `<form class="wish-actions" data-form="pledge" data-id="${id}">
-               <label class="money"><span aria-hidden="true">£</span><input name="amount" inputmode="numeric" type="number" min="1" step="1" value="${pot.showTarget ? fairShare(id) : ''}" placeholder="Amount" aria-label="Amount to chip in, in pounds"></label>
-               <button class="btn primary small">Chip in</button>
-             </form>`}
-        <p class="hint">Only givers see who chipped in. Money is sent to ${esc(p.name)} directly, outside the app, in this version.</p>
-      </div></section>`;
+  function openBudget(pid) {
+    const b = budgetFor(pid), p = P(pid);
+    dlg.innerHTML = `<form data-form="budget" data-id="${pid}" method="dialog">
+      <h3>Your budget for ${esc(p.name)}</h3>
+      <p class="muted" style="margin:0">Only you see this. Ideas above it are marked and moved down the list.</p>
+      <label class="f">Up to (£)<input name="amount" type="number" min="1" step="1" inputmode="numeric" value="${b ?? ''}" placeholder="e.g. 50" required></label>
+      <div class="row">${b != null ? `<button type="button" class="btn ghost" data-action="clear-budget" data-id="${pid}">Remove budget</button>` : ''}<button type="button" class="btn" data-action="close">Cancel</button><button class="btn primary">Save</button></div>
+    </form>`;
+    dlg.showModal();
+    dlg.querySelector('[name=amount]').focus();
   }
 
-  function openPot() {
-    const p = me(), pot = p.pot || {}, sug = suggestedPot(state.viewer);
-    dlg.innerHTML = `<form data-form="pot" method="dialog">
-      <h3>${p.pot ? 'Edit my gift pot' : 'Set up a gift pot'}</h3>
-      <label class="f">What's it for?<input name="purpose" required value="${esc(pot.purpose || '')}" placeholder="e.g. A weekend in Lisbon"></label>
-      <label class="f">Target amount (£)<input name="target" type="number" min="1" step="1" required value="${pot.target || sug || ''}"></label>
-      ${sug ? `<p class="hint" style="margin:-6px 0 0">Suggested ${money(sug)}: the average your family spent on your gifts a year (${yearsLabel(p.history)}).</p>` : ''}
-      <label class="check"><input type="checkbox" name="showTarget" ${pot.showTarget === false ? '' : 'checked'}> <span>Let givers see the target and progress</span></label>
-      <div class="row"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn primary">Save</button></div>
+  function openGuide() {
+    const p = me(), sug = suggestedPot(state.viewer);
+    dlg.innerHTML = `<form data-form="guide" method="dialog">
+      <h3>My gift guide</h3>
+      <p class="muted" style="margin:0">Roughly what your family spends on your gifts in a year. Only you see it.</p>
+      <label class="f">About (£)<input name="amount" type="number" min="1" step="1" inputmode="numeric" required value="${p.guide ?? (sug || '')}"></label>
+      ${sug ? `<p class="hint" style="margin:-6px 0 0">Suggested ${money(sug)}: the average for ${yearsLabel(p.history)}.</p>` : ''}
+      <div class="row">${p.guide != null ? `<button type="button" class="btn ghost" data-action="reset-guide">Use suggested</button>` : ''}<button type="button" class="btn" data-action="close">Cancel</button><button class="btn primary">Save</button></div>
     </form>`;
     dlg.showModal();
   }
@@ -535,6 +533,7 @@ label.check input { margin-top: 3px; }
     return `<div class="card">
       <div class="wish-head"><div class="title">${esc(r.title)}</div><span class="type">${TYPE[r.type]}</span></div>
       <div class="wish-meta">${esc(r.band)}${r.notes ? ' · ' + esc(r.notes) : ''}</div>
+      ${own ? '' : overTag(r, id) ? `<div style="margin-top:6px">${overTag(r, id)}</div>` : ''}
       <div class="why" aria-label="Why this was recommended">${r.why.map(w => `<span>${esc(w)}</span>`).join('')}</div>
       <div class="wish-actions">${actions}</div>
     </div>`;
@@ -589,7 +588,7 @@ label.check input { margin-top: 3px; }
   function recsTheirs(id) {
     const p = P(id);
     if (!p.shareRecs) return `<div class="card empty">${esc(p.name)} keeps their recommendations private. Their wishes are still open to you.</div>`;
-    const { list } = recsFor(id);
+    const list = [...recsFor(id).list].sort(byBudget(id));
     return `
       ${p.themes.length ? `<section><h2>What matters to ${esc(p.name)} right now</h2><div class="chips">${p.themes.map(t => `<span class="chip theme">${esc(t)}</span>`).join('')}</div></section>` : ''}
       ${(p.events || []).length ? `<section><h2>Life events</h2><div class="chips">${p.events.map(t => `<span class="chip dont">${esc(t)}</span>`).join('')}</div></section>` : ''}
@@ -599,21 +598,40 @@ label.check input { margin-top: 3px; }
       </section>`;
   }
 
-  function renderFamily() {
-    $('header').innerHTML = `<h1>Family</h1>`;
+  // Top picks for a person: their free wishes (loved first), then shared recommendations, within the buyer's budget
+  function topPicks(id, n) {
+    const p = P(id);
+    const wishes = p.wishes.filter(w => !w.res).sort((a, b) => (b.loved ? 1 : 0) - (a.loved ? 1 : 0));
+    const recs = p.shareRecs ? recsFor(id).list.filter(r => !(p.recRes || {})[r.id]) : [];
+    const all = [...wishes.map(w => ({ x: w, kind: 'wish' })), ...recs.map(r => ({ x: r, kind: 'rec' }))];
+    const fits = all.filter(o => !overBudget(o.x, id));
+    return { picks: fits.slice(0, n), total: all.length, fit: fits.length };
+  }
+
+  function renderBuying() {
+    $('header').innerHTML = `<h1>Buying</h1>`;
     const rows = others().map(id => ({ id, occ: occasions(id)[0] })).sort((a, b) => a.occ.date - b.occ.date);
-    $('main').innerHTML = `<section>
+    $('main').innerHTML = `
+      <p class="muted" style="margin-top:0">Who's coming up, and ideas that fit what you want to spend.</p>
       ${rows.map(({ id, occ }) => {
-        const st = myGiftsFor(id), n = daysUntil(occ.date);
-        return `<button class="person-row" data-action="open-person" data-id="${id}">
-          ${avatar(id, true)}
-          <div class="grow"><div class="name">${esc(P(id).name)}</div>
-            <div class="muted">${occ.label}, ${fmtDate(occ.date)} · <span class="status ${st.cls}" style="padding:1px 8px">${st.text}</span></div></div>
-          <div class="countdown"><strong>${n}</strong>days</div>
-        </button>`;
+        const p = P(id), st = myGiftsFor(id), n = daysUntil(occ.date), { picks, total, fit } = topPicks(id, 3);
+        return `<section class="card buy-card">
+          <button class="buy-head" data-action="open-person" data-id="${id}">
+            ${avatar(id, true)}
+            <div class="grow"><div class="name">${esc(p.name)}</div>
+              <div class="muted">${occ.label}, ${fmtDate(occ.date)}</div></div>
+            <div class="countdown"><strong>${n}</strong>days</div>
+          </button>
+          <div class="buy-status"><span class="status ${st.cls}">${st.text}</span>${budgetLine(id)}</div>
+          ${st.cls === 'mine' ? '' : picks.length ? `<ul class="picks">${picks.map(({ x, kind }) => `<li>
+              <span>${kind === 'wish' && x.loved ? '❤️ ' : ''}${esc(x.title)}</span>
+              <span class="muted">${kind === 'rec' ? '✨ idea · ' : ''}${esc(x.price || x.band || 'no price')}</span></li>`).join('')}</ul>
+            ${fit < total ? `<p class="hint">${total - fit} more over your budget.</p>` : ''}`
+            : `<p class="hint">${total ? 'Nothing on their list fits your budget yet.' : 'Nothing on their list yet.'}</p>`}
+          <div class="wish-actions"><button class="btn small" data-action="open-person" data-id="${id}">See all for ${esc(p.name)} →</button></div>
+        </section>`;
       }).join('')}
-      <p class="hint">Inviting family is coming in the real app. In this prototype, use “viewing as” at the top to switch between people.</p>
-    </section>`;
+      <p class="hint">Inviting family is coming in the real app. In this prototype, use “viewing as” at the top to switch between people.</p>`;
   }
 
   function giverActions(w) {
@@ -633,11 +651,12 @@ label.check input { margin-top: 3px; }
     const p = P(id);
     const occ = occasions(id)[0];
     $('header').innerHTML = `<button class="back" data-action="back" aria-label="Back">‹</button><h1>${esc(p.name)}</h1>`;
-    const wishes = [...p.wishes].sort((a, b) => (b.loved ? 1 : 0) - (a.loved ? 1 : 0));
+    const wishes = [...p.wishes].sort((a, b) => (b.loved ? 1 : 0) - (a.loved ? 1 : 0)).sort(byBudget(id));
     $('main').innerHTML = `
       <section class="card hero">${avatar(id)}
         <div><div style="font-weight:700;font-size:18px">${esc(p.name)}</div>
-        <div class="muted">${occ.label} ${fmtDate(occ.date)} · ${daysLabel(daysUntil(occ.date))}</div></div>
+        <div class="muted">${occ.label} ${fmtDate(occ.date)} · ${daysLabel(daysUntil(occ.date))}</div>
+        ${budgetLine(id)}</div>
       </section>
       <div class="seg page-seg" role="group" aria-label="Show wishes or recommendations">
         <button data-action="seg" data-seg="wishes" aria-pressed="${seg === 'wishes'}">Wishes</button>
@@ -645,14 +664,13 @@ label.check input { margin-top: 3px; }
       </div>
       ${seg === 'recs' ? recsTheirs(id) : ''}
       <div ${seg === 'recs' ? 'hidden' : ''}>
-      ${potTheirs(id)}
       <section>
         <h2>Wishes</h2>
         ${wishes.map(w => `
           <div class="card">
             <div class="wish-head">${w.loved ? '<span title="Would really love" aria-label="Would really love">❤️</span>' : ''}
               <div class="title">${esc(w.title)}</div><span class="type">${TYPE[w.type]}</span></div>
-            ${wishMeta(w)}
+            ${wishMeta(w)}${overTag(w, id) ? `<div style="margin-top:6px">${overTag(w, id)}</div>` : ''}
             ${w.type === 'experience' ? '<div class="hint">Give it as a voucher or a booking.</div>' : ''}
             <div class="wish-actions">${giverActions(w)}</div>
           </div>`).join('') || '<div class="card empty">No wishes yet.</div>'}
@@ -687,9 +705,8 @@ label.check input { margin-top: 3px; }
             <div class="app-ico" aria-hidden="true">🎁</div>
             <div style="flex:1;min-width:0"><div class="when">${nu.stage} reminder · ${fmtDate(nu.date)}</div>
               <div class="t">${esc(p.name)}'s birthday is ${daysLabel(nu.n)}</div>
-              <div class="muted">${st.cls === 'mine' ? `You've ${st.text.toLowerCase()}${st.text === 'Chipped in' ? '' : ' something'}. ` : ''}${top.length ? 'Still free: ' + top.map(w => esc(w.title)).join(', ') : 'Everything on their list is taken.'}</div>
+              <div class="muted">${st.cls === 'mine' ? `You've ${st.text.toLowerCase()} something. ` : ''}${top.length ? 'Still free: ' + top.map(w => esc(w.title)).join(', ') : 'Everything on their list is taken.'}</div>
               ${p.shareRecs && recsFor(nu.id).list.length ? `<div class="muted">✨ ${recsFor(nu.id).list.length} recommendations if you're stuck</div>` : ''}
-              ${p.pot && p.pot.open ? `<div class="muted">🎯 Pot: ${esc(p.pot.purpose)}${p.pot.showTarget ? ` · ${money(pledged(p.pot))} of ${money(p.pot.target)}` : ''}</div>` : ''}
               ${p.themes.length ? `<div class="chips" style="margin-top:6px">${p.themes.map(t => `<span class="chip theme" style="font-size:12px">${esc(t)}</span>`).join('')}</div>` : ''}
             </div></button>`;
         }
@@ -782,10 +799,10 @@ label.check input { margin-top: 3px; }
       case 'open-add': addType = 'idea'; return openAdd();
       case 'add-type': addType = el.dataset.type; return openAdd();
       case 'edit-about': return openAbout();
-      case 'edit-pot': return openPot();
-      case 'toggle-pot': me().pot.open = !me().pot.open; toast(me().pot.open ? 'Pot reopened' : 'Pot paused — givers no longer see it'); break;
-      case 'close-pot': if (!confirm('Close your pot? Pledges so far will be cleared.')) return; me().pot = null; break;
-      case 'unpledge': { const pot = P(id).pot; pot.pledges = pot.pledges.filter(x => x.by !== state.viewer); break; }
+      case 'edit-guide': return openGuide();
+      case 'reset-guide': delete me().guide; dlg.close(); break;
+      case 'edit-budget': return openBudget(id);
+      case 'clear-budget': delete state.budgets[`${state.viewer}:${id}`]; dlg.close(); break;
       case 'close': return dlg.close();
       case 'love': { const w = me().wishes.find(w => w.id === id); w.loved = !w.loved; break; }
       case 'del-wish': me().wishes = me().wishes.filter(w => w.id !== id); toast('Removed'); break;
@@ -793,7 +810,7 @@ label.check input { margin-top: 3px; }
       case 'reserve': findWish(id).w.res = { by: state.viewer, status: 'reserved' }; toast('Reserved — hidden from ' + P(viewing).name); break;
       case 'bought': findWish(id).w.res = { by: state.viewer, status: 'bought' }; toast('Marked as bought'); break;
       case 'unreserve': delete findWish(id).w.res; break;
-      case 'reset': if (!confirm('Reset the demo family and all changes?')) return; state = seed(); tab = 'me'; viewing = null; break;
+      case 'reset': if (!confirm('Reset the demo family and all changes?')) return; state = seed(); tab = 'buy'; viewing = null; break;
       default: return;
     }
     save(); render();
@@ -811,17 +828,13 @@ label.check input { margin-top: 3px; }
       const w = { id: uid(), type: addType, title };
       for (const k of ['notes', 'band', 'url', 'price', 'location', 'dates']) if (d[k] && d[k].trim()) w[k] = d[k].trim();
       me().wishes.unshift(w); dlg.close(); toast('Saved to your profile');
-    } else if (kind === 'pot') {
-      const target = Math.round(Number(d.target)); const purpose = (d.purpose || '').trim();
-      if (!purpose || !(target > 0)) return;
-      const p = me();
-      p.pot = { open: true, pledges: [], ...(p.pot || {}), purpose, target, showTarget: !!d.showTarget };
-      dlg.close(); toast('Pot saved');
-    } else if (kind === 'pledge') {
+    } else if (kind === 'guide') {
       const amount = Math.round(Number(d.amount)); if (!(amount > 0)) return;
-      const pot = P(form.dataset.id).pot;
-      pot.pledges = pot.pledges.filter(x => x.by !== state.viewer).concat({ by: state.viewer, amount });
-      toast(`Pledged ${money(amount)} — pay ${P(form.dataset.id).name} directly`);
+      me().guide = amount; dlg.close(); toast('Guide saved — only you see it');
+    } else if (kind === 'budget') {
+      const amount = Math.round(Number(d.amount)); if (!(amount > 0)) return;
+      state.budgets = state.budgets || {};
+      state.budgets[`${state.viewer}:${form.dataset.id}`] = amount; dlg.close(); toast('Budget saved — only you see it');
     } else if (kind === 'about') {
       Object.assign(me().about, d); dlg.close();
     }
@@ -829,7 +842,7 @@ label.check input { margin-top: 3px; }
   });
 
   $('viewAs').addEventListener('change', e => {
-    state.viewer = e.target.value; viewing = null; tab = 'me'; save(); render();
+    state.viewer = e.target.value; viewing = null; tab = 'buy'; save(); render();
     toast('Now viewing as ' + me().name);
   });
 
