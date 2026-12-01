@@ -41,12 +41,29 @@ a { color: var(--accent); }
 .banner select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; font-size: 13px; color: var(--ink); }
 header.top { padding: 16px 16px 8px; display: flex; align-items: center; gap: 12px; }
 header.top h1 { font-size: 22px; margin: 0; flex: 1; }
+.bell { position: relative; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; width: 40px; height: 40px; display: grid; place-items: center; font-size: 18px; cursor: pointer; flex: none; }
+.bell[aria-current="page"] { border-color: var(--accent); background: var(--accent-soft); }
+.bell .badge-dot { position: absolute; top: -4px; right: -6px; margin: 0; }
+.set-row { padding: 8px 0; border-top: 1px solid var(--line); }
+.set-row:first-child { border-top: 0; padding-top: 0; }
 .back { border: 0; background: none; font-size: 22px; padding: 4px 8px 4px 0; cursor: pointer; color: var(--ink); }
 main { flex: 1; padding: 0 16px 96px; overflow-y: auto; }
 nav.tabs { position: sticky; bottom: 0; display: flex; border-top: 1px solid var(--line); background: var(--surface); }
-nav.tabs button { flex: 1; border: 0; background: none; padding: 10px 4px 14px; font-size: 13px; color: var(--ink-2); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-nav.tabs button .ico { font-size: 20px; }
+nav.tabs button { flex: 1; min-width: 0; border: 0; background: none; padding: 10px 2px 14px; font-size: 11.5px; color: var(--ink-2); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+nav.tabs button .ico { font-size: 20px; position: relative; }
+nav.tabs .badge-dot { position: absolute; top: -4px; right: -14px; margin: 0; }
+nav.tabs .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 nav.tabs button[aria-current="page"] { color: var(--accent); font-weight: 600; }
+nav.tabs .add-tab { color: var(--ink); font-weight: 600; }
+nav.tabs .add-ico { width: 40px; height: 40px; margin-top: -18px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 24px; line-height: 1; box-shadow: var(--shadow); border: 3px solid var(--surface); }
+.voice-box { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0; }
+.mic-big { width: 72px; height: 72px; border-radius: 50%; border: 2px solid var(--accent); background: var(--accent-soft); font-size: 28px; cursor: pointer; }
+.mic-big.on { background: var(--accent); color: var(--accent-ink); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 10px var(--accent-soft); } }
+@media (prefers-reduced-motion: reduce) { .mic-big.on { animation: none; } }
+.for-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.for-chip { cursor: pointer; }
+.for-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .badge-dot { background: var(--accent); color: var(--accent-ink); border-radius: 999px; font-size: 11px; padding: 0 6px; margin-left: 4px; }
 section { margin: 16px 0 20px; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
@@ -80,7 +97,7 @@ textarea { min-height: 64px; resize: vertical; }
 .type { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
 .wish-meta { font-size: 14px; color: var(--ink-2); margin-top: 4px; }
 .wish-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
-.status { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+.status { white-space: nowrap; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
 .status.mine { background: var(--ok-soft); color: var(--ok); }
 .status.taken { background: var(--surface-2); color: var(--ink-2); }
 .love { border: 0; background: none; cursor: pointer; font-size: 18px; line-height: 1; padding: 0; }
@@ -95,7 +112,6 @@ textarea { min-height: 64px; resize: vertical; }
 .notif .t { font-weight: 600; }
 .xmas-row { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
 .xmas-row:first-of-type { border-top: 0; }
-.fab { position: fixed; bottom: 76px; left: 50%; transform: translateX(calc(min(220px, 50vw) - 100% - 16px)); background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px; padding: 14px 20px; font-weight: 700; box-shadow: var(--shadow); cursor: pointer; font-size: 15px; }
 .empty { text-align: center; color: var(--ink-2); padding: 18px 8px; font-size: 15px; }
 .hint { font-size: 13px; color: var(--ink-2); margin: 6px 0 0; }
 dialog { border: 0; border-radius: 20px; padding: 0; width: min(420px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
@@ -153,13 +169,12 @@ label.check input { margin-top: 3px; }
   <main id="main"></main>
   <nav class="tabs" id="tabs"></nav>
 </div>
-<button class="fab" id="fab" data-action="open-add" hidden>＋ Add a wish</button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg"></dialog>
 
 <script>
 (() => {
-  const KEY = 'giftprofile.v5';
+  const KEY = 'giftprofile.v6';
   const DAY = 864e5;
   const pad = n => String(n).padStart(2, '0');
   const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
@@ -174,6 +189,8 @@ label.check input { margin-top: 3px; }
       order: ['olly', 'mum', 'dad', 'sam'],
       // Each buyer's private budget per person, keyed 'buyer:person'
       budgets: { 'olly:mum': 60, 'olly:dad': 80 },
+      // Each person's reminder settings
+      settings: {},
       // Each buyer's private notepad per person, keyed 'buyer:person'
       notes: { 'olly:mum': [{ id: uid(), text: 'Mentioned her secateurs are blunt', at: Date.now() - 5 * DAY, voice: true }] },
       people: {
@@ -242,9 +259,12 @@ label.check input { margin-top: 3px; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
   // UI-only state
-  let tab = 'buy';        // buy | me (wishes) | recs | nudges
+  let tab = 'home';       // home | buy (Gift) | me (Wish) | nudges
   let viewing = null;     // person id when looking at someone's profile
   let seg = 'wishes';     // wishes | recs, when looking at someone's profile
+  let mySeg = 'wishes';   // wishes | recs, on your own Wishes tab
+  let addFor = 'me';      // who the Add sheet is for: 'me' or a person id
+  let addMode = 'type';   // type | voice, in the Add sheet
   let addType = 'idea';
 
   const $ = id => document.getElementById(id);
@@ -268,7 +288,10 @@ label.check input { margin-top: 3px; }
     ].sort((a, b) => a.date - b.date);
   }
   const daysLabel = n => n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`;
-  const stage = n => n <= 14 ? '2 weeks' : n <= 28 ? '4 weeks' : null;
+  const DEFAULT_SETTINGS = { remind4: true, remind2: true };
+  const settings = () => ({ ...DEFAULT_SETTINGS, ...((state.settings || {})[state.viewer] || {}) });
+  // The latest reminder that would have arrived by now, given the viewer's settings
+  const stage = n => { const st = settings(); return n <= 14 && st.remind2 ? '2 weeks' : n <= 28 && st.remind4 ? '4 weeks' : null; };
 
   // ---------- Pot ----------
   const money = n => '£' + Number(n).toLocaleString('en-GB');
@@ -301,11 +324,11 @@ label.check input { margin-top: 3px; }
               <button class="btn ghost small" data-action="del-note" data-pid="${pid}" data-nid="${n.id}" aria-label="Remove this note">Remove</button></li>`).join('')}</ul>`
           : `<p class="muted" style="margin:0 0 8px">Say or jot down anything that could make a good gift for ${esc(p.name)}: things they mention, places they love, hints they drop.</p>`}
         <form data-form="note" data-id="${pid}">
-          <textarea name="text" id="note-text" placeholder="e.g. Said her secateurs are blunt" aria-label="Note about ${esc(p.name)}"></textarea>
+          <textarea name="text" class="note-text" placeholder="e.g. Said her secateurs are blunt" aria-label="Note about ${esc(p.name)}"></textarea>
           <div class="wish-actions">
-            <button type="button" class="btn small mic" id="mic" data-action="mic" aria-pressed="false" ${SpeechRec ? '' : 'disabled'}>🎤 Speak</button>
+            <button type="button" class="btn small mic" data-action="mic" aria-pressed="false" ${SpeechRec ? '' : 'disabled'}>🎤 Speak</button>
             <button class="btn small primary">Save</button>
-            <span class="muted" id="mic-status" aria-live="polite" style="font-size:13px">${SpeechRec ? '' : 'Voice input isn’t supported in this browser. Type instead.'}</span>
+            <span class="muted mic-status" aria-live="polite" style="font-size:13px">${SpeechRec ? '' : 'Voice input isn’t supported in this browser. Type instead.'}</span>
           </div>
         </form>
         <p class="hint">Only you see your notepad. ${esc(p.name)} and other givers never do.</p>
@@ -314,7 +337,7 @@ label.check input { margin-top: 3px; }
 
   function toggleMic(btn) {
     if (rec) { rec.stop(); return; }
-    const ta = $('note-text'), status = $('mic-status');
+    const box = btn.closest('form'), ta = box.querySelector('.note-text'), status = box.querySelector('.mic-status');
     const base = ta.value.trim() ? ta.value.trim() + ' ' : '';
     rec = new SpeechRec();
     rec.lang = 'en-GB'; rec.interimResults = true; rec.continuous = true;
@@ -324,11 +347,11 @@ label.check input { margin-top: 3px; }
         : e.error === 'no-speech' ? 'Didn’t catch that. Try again.' : 'Voice input stopped. Type instead.';
     };
     rec.onend = () => {
-      rec = null; btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); btn.textContent = '🎤 Speak';
+      rec = null; btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); btn.textContent = btn.dataset.startLabel || '🎤 Speak';
       if (status.textContent.startsWith('Listening')) status.textContent = ta.value.trim() ? 'Check it, then save.' : '';
     };
     try { rec.start(); } catch { rec = null; status.textContent = 'Couldn’t start voice input. Type instead.'; return; }
-    btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); btn.textContent = '■ Stop'; status.textContent = 'Listening… tap Stop when done';
+    btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); btn.textContent = btn.dataset.stopLabel || '■ Stop'; status.textContent = 'Listening… tap Stop when done';
   }
 
   function budgetLine(pid) {
@@ -438,18 +461,22 @@ label.check input { margin-top: 3px; }
     sel.innerHTML = state.order.map(id => `<option value="${id}" ${id === state.viewer ? 'selected' : ''}>${esc(P(id).name)}</option>`).join('');
 
     const nudgeCount = nudges().length;
-    $('tabs').innerHTML = [
-      ['buy', '🛍️', 'Buying'], ['me', '🎁', 'Wishes'], ['recs', '✨', 'Recommended'], ['nudges', '🔔', 'Nudges']
-    ].map(([k, i, l]) => `<button data-action="tab" data-tab="${k}" ${tab === k && !viewing ? 'aria-current="page"' : ''}>
-      <span class="ico" aria-hidden="true">${i}</span><span>${l}${k === 'nudges' && nudgeCount ? `<span class="badge-dot">${nudgeCount}</span>` : ''}</span></button>`).join('');
+    const tabBtn = (k, i, l) => `<button data-action="tab" data-tab="${k}" ${tab === k && !viewing ? 'aria-current="page"' : ''}>
+      <span class="ico" aria-hidden="true">${i}${k === 'nudges' && nudgeCount ? `<span class="badge-dot">${nudgeCount}</span>` : ''}</span><span class="lbl">${l}</span></button>`;
+    $('tabs').innerHTML = tabBtn('home', '🏠', 'Home') + tabBtn('buy', '🎁', 'Gift')
+      + `<button class="add-tab" data-action="open-add"><span class="add-ico" aria-hidden="true">＋</span><span>Add</span></button>`
+      + tabBtn('me', '✨', 'Wish') + tabBtn('manage', '⚙️', 'Manage');
 
-    $('fab').hidden = !(tab === 'me' && !viewing);
+    if (viewing) renderTheirs(viewing);
+    else if (tab === 'me') mySeg === 'recs' ? renderRecsMine() : renderMine();
+    else if (tab === 'buy') renderBuying();
+    else if (tab === 'home') renderHome();
+    else if (tab === 'manage') renderManage();
+    else renderNudges();
 
-    if (viewing) return renderTheirs(viewing);
-    if (tab === 'me') return renderMine();
-    if (tab === 'recs') return renderRecsMine();
-    if (tab === 'buy') return renderBuying();
-    return renderNudges();
+    // Notifications bell, top right on every screen
+    $('header').insertAdjacentHTML('beforeend', `<button class="bell" data-action="tab" data-tab="nudges" ${tab === 'nudges' && !viewing ? 'aria-current="page"' : ''}
+      aria-label="Notifications${nudgeCount ? `, ${nudgeCount} new` : ''}"><span aria-hidden="true">🔔</span>${nudgeCount ? `<span class="badge-dot" aria-hidden="true">${nudgeCount}</span>` : ''}</button>`);
   }
 
   function avatar(id, sm) { const p = P(id); return `<div class="avatar ${sm ? 'sm' : ''}" style="background:${p.color}" aria-hidden="true">${esc(p.name[0])}</div>`; }
@@ -471,6 +498,7 @@ label.check input { margin-top: 3px; }
     if (w.price) bits.push(esc(w.price));
     if (w.location) bits.push('📍 ' + esc(w.location));
     if (w.dates) bits.push('🗓 ' + esc(w.dates));
+    if (w.voice) bits.push('🎤 Voice note');
     let html = '';
     if (w.notes) html += `<div class="wish-meta">${esc(w.notes)}</div>`;
     if (bits.length) html += `<div class="wish-meta">${bits.join(' · ')}</div>`;
@@ -478,11 +506,16 @@ label.check input { margin-top: 3px; }
     return html;
   }
 
+  const mySegBar = () => `<div class="seg page-seg" role="group" aria-label="Show your wishes or recommendations">
+      <button data-action="my-seg" data-seg="wishes" aria-pressed="${mySeg === 'wishes'}">Wishes</button>
+      <button data-action="my-seg" data-seg="recs" aria-pressed="${mySeg === 'recs'}">Recommended</button>
+    </div>`;
+
   function renderMine() {
     const p = me();
     const occ = occasions(state.viewer)[0];
     $('header').innerHTML = `<h1>My wishes</h1>`;
-    $('main').innerHTML = `
+    $('main').innerHTML = mySegBar() + `
       <section class="card hero">${avatar(state.viewer)}
         <div><div style="font-weight:700;font-size:18px">${esc(p.name)}</div>
         <div class="muted">Birthday ${fmtDate(nextDate(p.birthday))} · next: ${occ.label} ${daysLabel(daysUntil(occ.date))}</div></div>
@@ -599,8 +632,8 @@ label.check input { margin-top: 3px; }
 
   function renderRecsMine() {
     const p = me(), { list, hidden } = recsFor(state.viewer), nDismissed = (p.dismissed || []).length;
-    $('header').innerHTML = `<h1>Recommended for me</h1>`;
-    $('main').innerHTML = `
+    $('header').innerHTML = `<h1>My wishes</h1>`;
+    $('main').innerHTML = mySegBar() + `
       <p class="muted" style="margin-top:0">For when you don't know what you want. Ideas based on your goals, interests and life events. Add the good ones to your wishes.</p>
       <section>
         <h2>Ideas for you <span class="muted" style="text-transform:none;letter-spacing:0">${list.length}</span></h2>
@@ -661,11 +694,91 @@ label.check input { margin-top: 3px; }
     return { picks: fits.slice(0, n), total: all.length, fit: fits.length };
   }
 
+  const nextUp = () => others().sort((a, b) => occasions(a)[0].date - occasions(b)[0].date)[0] || 'me';
+
+  function renderManage() {
+    const p = me(), st = settings(), guide = p.guide ?? suggestedPot(state.viewer);
+    const sw = (key, label, sub) => `<label class="check set-row"><input type="checkbox" data-action="toggle-setting" data-key="${key}" ${st[key] ? 'checked' : ''}>
+      <span>${label}<br><span class="muted">${sub}</span></span></label>`;
+    $('header').innerHTML = `<h1>Manage</h1>`;
+    $('main').innerHTML = `
+      <section>
+        <h2>Family</h2>
+        <div class="card">
+          ${others().map(id => `<div class="src-row">
+            <button class="buy-head" style="padding:0" data-action="open-person" data-id="${id}">${avatar(id, true)}
+              <div class="grow"><div class="name">${esc(P(id).name)}</div><div class="muted">Birthday ${fmtDate(nextDate(P(id).birthday))}</div></div></button>
+            <div style="text-align:right;flex:none"><div class="muted" style="font-size:12px">Budget</div>
+              <button class="btn ghost small" style="padding:0" data-action="edit-budget" data-id="${id}">${budgetFor(id) != null ? money(budgetFor(id)) : 'Set'}</button></div></div>`).join('')}
+          <div class="wish-actions"><button class="btn small" disabled>＋ Invite family</button><span class="muted" style="font-size:13px">Coming in the real app</span></div>
+          <p class="hint">Budgets are private to you.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Your profile</h2>
+        <div class="card">
+          <div class="src-row"><div><div style="font-weight:600">About me</div><div class="muted">Sizes, colours, brands, treats</div></div><button class="btn ghost small" data-action="edit-about">Edit</button></div>
+          <div class="src-row"><div><div style="font-weight:600">Gift guide</div><div class="muted">${guide ? `About ${money(guide)} a year · only you see it` : 'Not set'}</div></div><button class="btn ghost small" data-action="edit-guide">Change</button></div>
+          <div class="src-row"><div><div style="font-weight:600">Birthday</div><div class="muted">${fmtDate(nextDate(p.birthday))}</div></div></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Privacy</h2>
+        <div class="card">
+          <label class="check set-row"><input type="checkbox" data-action="toggle-share-recs" ${p.shareRecs ? 'checked' : ''}>
+            <span>Show my recommendations to family<br><span class="muted">They see the ideas and why they were suggested</span></span></label>
+          <div class="src-row"><div><div style="font-weight:600">Connected accounts</div><div class="muted">${(p.social || []).length ? p.social.join(', ') : 'None connected'}</div></div><button class="btn ghost small" data-action="my-recs">Manage</button></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Reminders</h2>
+        <div class="card">
+          ${sw('remind4', '4 weeks before', 'A nudge with their shortlist, so you can buy calmly')}
+          ${sw('remind2', '2 weeks before', 'A last reminder if you haven’t got anything yet')}
+          <p class="hint">Turning one off changes what shows in Notifications.</p>
+        </div>
+      </section>`;
+  }
+
+  function renderHome() {
+    const p = me(), mine = occasions(state.viewer)[0];
+    const rows = others().map(id => ({ id, occ: occasions(id)[0] })).sort((a, b) => a.occ.date - b.occ.date);
+    const loved = p.wishes.filter(w => w.loved).length, nRecs = recsFor(state.viewer).list.length;
+    $('header').innerHTML = `<h1>Hi ${esc(p.name)}</h1>`;
+    $('main').innerHTML = `
+      <section>
+        <h2>Coming up <button class="btn ghost small" data-action="tab" data-tab="buy">See all</button></h2>
+        ${rows.slice(0, 3).map(({ id, occ }) => {
+          const st = myGiftsFor(id);
+          return `<button class="person-row" data-action="open-person" data-id="${id}">
+            ${avatar(id, true)}
+            <div class="grow"><div class="name">${esc(P(id).name)}</div>
+              <div class="muted">${occ.label}, ${fmtDate(occ.date)} · <span class="status ${st.cls}" style="padding:1px 8px">${st.text}</span></div></div>
+            <div class="countdown"><strong>${daysUntil(occ.date)}</strong>days</div>
+          </button>`;
+        }).join('')}
+      </section>
+      <section>
+        <h2>Your wishes <button class="btn ghost small" data-action="tab" data-tab="me">Open</button></h2>
+        <button class="person-row" data-action="tab" data-tab="me">
+          ${avatar(state.viewer, true)}
+          <div class="grow"><div class="name">${p.wishes.length} wish${p.wishes.length === 1 ? '' : 'es'}${loved ? ` · ${loved} favourite${loved === 1 ? '' : 's'}` : ''}</div>
+            <div class="muted">${mine.label === 'Birthday' ? 'Your birthday' : mine.label}, ${fmtDate(mine.date)}</div></div>
+          <div class="countdown"><strong>${daysUntil(mine.date)}</strong>days</div>
+        </button>
+        ${nRecs ? `<button class="person-row" data-action="my-recs"><div class="avatar sm" style="background:var(--accent)" aria-hidden="true">✨</div>
+          <div class="grow"><div class="name">${nRecs} ideas recommended for you</div><div class="muted">Add the good ones to your wishes</div></div><span aria-hidden="true">›</span></button>` : ''}
+      </section>`;
+  }
+
   function renderBuying() {
-    $('header').innerHTML = `<h1>Buying</h1>`;
+    $('header').innerHTML = `<h1>Gift</h1>`;
     const rows = others().map(id => ({ id, occ: occasions(id)[0] })).sort((a, b) => a.occ.date - b.occ.date);
     $('main').innerHTML = `
-      <p class="muted" style="margin-top:0">Who's coming up, and ideas that fit what you want to spend.</p>
+      <p class="muted" style="margin-top:0">Who you're buying for, and ideas that fit what you want to spend.</p>
       ${rows.map(({ id, occ }) => {
         const p = P(id), st = myGiftsFor(id), n = daysUntil(occ.date), { picks, total, fit } = topPicks(id, 3);
         return `<section class="card buy-card">
@@ -748,7 +861,7 @@ label.check input { margin-top: 3px; }
   }
 
   function renderNudges() {
-    $('header').innerHTML = `<h1>Nudges</h1>`;
+    $('header').innerHTML = `<h1>Notifications</h1>`;
     const list = nudges();
     $('main').innerHTML = `<section>
       <p class="muted" style="margin-top:0">This is how reminders would arrive on your phone: 4 weeks and 2 weeks before each occasion, with their shortlist.</p>
@@ -770,7 +883,9 @@ label.check input { margin-top: 3px; }
             <div><div class="when">${nu.stage} reminder · ${fmtDate(nu.date)}</div><div class="t">Christmas is ${daysLabel(nu.n)}</div></div></div>
           <div style="margin-top:8px">${others().map(id => { const st = myGiftsFor(id); return `<div class="xmas-row"><button class="btn ghost small" style="padding:0" data-action="open-person" data-id="${id}">${esc(P(id).name)}</button><span class="status ${st.cls}">${st.text}</span></div>`; }).join('')}</div>
         </div>`;
-      }).join('') || '<div class="card empty">Nothing coming up in the next 4 weeks. Relax.</div>'}
+      }).join('') || (settings().remind4 || settings().remind2
+        ? '<div class="card empty">Nothing coming up in the next 4 weeks. Relax.</div>'
+        : '<div class="card empty">Your reminders are turned off. <button class="btn ghost small" data-action="tab" data-tab="manage">Turn them on in Manage</button></div>')}
     </section>`;
   }
 
@@ -788,8 +903,47 @@ label.check input { margin-top: 3px; }
              <label class="f">When<input name="dates" placeholder="e.g. A weekend in spring"></label>
              <label class="f">Notes<textarea name="notes"></textarea></label>`
     }[t]);
+    const forRow = `<div class="for-row" role="group" aria-label="Who is it for?">
+      <span class="muted">For</span>
+      ${['me', ...others()].map(id => `<button type="button" class="chip for-chip" data-action="add-for" data-for="${id}" aria-pressed="${addFor === id}">${id === 'me' ? 'Me' : esc(P(id).name)}</button>`).join('')}
+    </div>`;
+    const modeRow = `<div class="seg" role="group" aria-label="Type or voice note">
+      <button type="button" data-action="add-mode" data-mode="type" aria-pressed="${addMode === 'type'}">✏️ Type</button>
+      <button type="button" data-action="add-mode" data-mode="voice" aria-pressed="${addMode === 'voice'}" ${SpeechRec ? '' : 'disabled title="Voice notes aren’t supported in this browser"'}>🎤 Voice note</button>
+    </div>`;
+    const who = addFor === 'me' ? null : P(addFor);
+    const lead = who
+      ? `<p class="muted" style="margin:0">A gift idea or thought about ${esc(who.name)}. It goes in your Notepad, which only you see.</p>`
+      : '';
+    if (addMode === 'voice' && SpeechRec) {
+      dlg.innerHTML = `<form data-form="voice-add" method="dialog">
+        <h3>Add</h3>
+        ${forRow}${modeRow}${lead}
+        <div class="voice-box">
+          <button type="button" class="mic mic-big" data-action="mic" aria-pressed="false" aria-label="Start or stop recording" data-start-label="🎤" data-stop-label="■">🎤</button>
+          <span class="muted mic-status" aria-live="polite">Tap the mic and say ${who ? 'your idea' : 'what you’d like'}</span>
+        </div>
+        <textarea name="text" class="note-text" placeholder="Your words appear here. You can edit them before saving." aria-label="Voice note text"></textarea>
+        ${who ? '' : '<p class="hint" style="margin:0">Saved as a rough idea on your wishes. You can add a price band or link later.</p>'}
+        <div class="row"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn primary">${who ? 'Save to Notepad' : 'Save wish'}</button></div>
+      </form>`;
+      if (!dlg.open) dlg.showModal();
+      return;
+    }
+    if (who) {
+      dlg.innerHTML = `<form data-form="note" data-id="${addFor}" method="dialog">
+        <h3>Add</h3>
+        ${forRow}${modeRow}${lead}
+        <textarea name="text" class="note-text" placeholder="e.g. Said her secateurs are blunt" aria-label="Note about ${esc(who.name)}"></textarea>
+        <div class="row"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn primary">Save to Notepad</button></div>
+      </form>`;
+      if (!dlg.open) dlg.showModal();
+      dlg.querySelector('.note-text').focus();
+      return;
+    }
     dlg.innerHTML = `<form data-form="add" method="dialog">
-      <h3>Add a wish</h3>
+      <h3>Add</h3>
+      ${forRow}${modeRow}
       <div class="seg" role="group" aria-label="Kind of wish">
         ${Object.entries(TYPE).map(([k, l]) => `<button type="button" data-action="add-type" data-type="${k}" aria-pressed="${addType === k}">${l}</button>`).join('')}
       </div>
@@ -825,6 +979,7 @@ label.check input { margin-top: 3px; }
     const a = el.dataset.action, id = el.dataset.id;
     switch (a) {
       case 'tab': tab = el.dataset.tab; viewing = null; break;
+      case 'my-recs': tab = 'me'; mySeg = 'recs'; viewing = null; break;
       case 'open-person': viewing = id; seg = 'wishes'; break;
       case 'seg': seg = el.dataset.seg; break;
       case 'rec-add': {
@@ -851,7 +1006,14 @@ label.check input { margin-top: 3px; }
       }
       case 'toggle-share-recs': me().shareRecs = el.checked; break;
       case 'back': viewing = null; break;
-      case 'open-add': addType = 'idea'; return openAdd();
+      case 'open-add': addType = 'idea'; addMode = 'type'; addFor = viewing || (tab === 'buy' || tab === 'nudges' ? nextUp() : 'me'); return openAdd();
+      case 'add-mode': if (rec) { rec.abort(); rec = null; } addMode = el.dataset.mode; return openAdd();
+      case 'add-for': if (rec) { rec.abort(); rec = null; } addFor = el.dataset.for; return openAdd();
+      case 'my-seg': mySeg = el.dataset.seg; break;
+      case 'toggle-setting': {
+        state.settings = state.settings || {};
+        state.settings[state.viewer] = { ...settings(), [el.dataset.key]: el.checked }; break;
+      }
       case 'add-type': addType = el.dataset.type; return openAdd();
       case 'edit-about': return openAbout();
       case 'edit-guide': return openGuide();
@@ -867,7 +1029,7 @@ label.check input { margin-top: 3px; }
       case 'reserve': findWish(id).w.res = { by: state.viewer, status: 'reserved' }; toast('Reserved — hidden from ' + P(viewing).name); break;
       case 'bought': findWish(id).w.res = { by: state.viewer, status: 'bought' }; toast('Marked as bought'); break;
       case 'unreserve': delete findWish(id).w.res; break;
-      case 'reset': if (!confirm('Reset the demo family and all changes?')) return; state = seed(); tab = 'buy'; viewing = null; break;
+      case 'reset': if (!confirm('Reset the demo family and all changes?')) return; state = seed(); tab = 'home'; viewing = null; break;
       default: return;
     }
     save(); render();
@@ -888,13 +1050,31 @@ label.check input { margin-top: 3px; }
     } else if (kind === 'guide') {
       const amount = Math.round(Number(d.amount)); if (!(amount > 0)) return;
       me().guide = amount; dlg.close(); toast('Guide saved — only you see it');
+    } else if (kind === 'voice-add') {
+      const text = (d.text || '').trim(); if (!text) return;
+      if (rec) { rec.abort(); rec = null; }
+      if (addFor === 'me') {
+        // First sentence (up to ~60 characters) becomes the title; the full words stay as notes
+        let title = text.split(/(?<=[.!?])\s/)[0];
+        if (title.length > 60) title = title.slice(0, 60).replace(/\s+\S*$/, '') + '…';
+        const w = { id: uid(), type: 'idea', title: title.replace(/[.!?]$/, ''), voice: true };
+        if (title !== text) w.notes = text;
+        me().wishes.unshift(w); toast('Voice note saved to your wishes');
+      } else {
+        const k = `${state.viewer}:${addFor}`;
+        state.notes = state.notes || {};
+        state.notes[k] = (state.notes[k] || []).concat({ id: uid(), text, at: Date.now(), voice: true });
+        toast(`Voice note saved to your notepad for ${P(addFor).name}`);
+      }
+      dlg.close();
     } else if (kind === 'note') {
       const text = (d.text || '').trim(); if (!text) return;
       if (rec) { rec.abort(); rec = null; }
       const k = `${state.viewer}:${form.dataset.id}`;
       state.notes = state.notes || {};
       state.notes[k] = (state.notes[k] || []).concat({ id: uid(), text, at: Date.now(), voice: form.text.dataset.voice === '1' });
-      toast('Saved to your notepad');
+      toast(`Saved to your notepad for ${P(form.dataset.id).name}`);
+      if (dlg.open) dlg.close();
     } else if (kind === 'budget') {
       const amount = Math.round(Number(d.amount)); if (!(amount > 0)) return;
       state.budgets = state.budgets || {};
@@ -906,7 +1086,7 @@ label.check input { margin-top: 3px; }
   });
 
   $('viewAs').addEventListener('change', e => {
-    state.viewer = e.target.value; viewing = null; tab = 'buy'; save(); render();
+    state.viewer = e.target.value; viewing = null; tab = 'home'; save(); render();
     toast('Now viewing as ' + me().name);
   });
 
