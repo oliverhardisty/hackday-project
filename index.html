@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gift Profile Prototype</title>
+<style>
+:root {
+  --bg: #f4f1ec; --surface: #ffffff; --surface-2: #f8f6f2; --ink: #1f1d1a; --ink-2: #5d5850;
+  --line: #e4ded4; --accent: #b4462f; --accent-ink: #ffffff; --accent-soft: #f7e3dc;
+  --ok: #2f6b3f; --ok-soft: #e1efe4; --warn: #8a5a00; --warn-soft: #fbeccb;
+  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161412; --surface: #221f1c; --surface-2: #2a2622; --ink: #f2eee8; --ink-2: #b3aca2;
+    --line: #3a3530; --accent: #e8775d; --accent-ink: #1a0f0b; --accent-soft: #3d2720;
+    --ok: #8fd19e; --ok-soft: #1f3324; --warn: #f0c46a; --warn-soft: #3a2e14;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161412; --surface: #221f1c; --surface-2: #2a2622; --ink: #f2eee8; --ink-2: #b3aca2;
+  --line: #3a3530; --accent: #e8775d; --accent-ink: #1a0f0b; --accent-soft: #3d2720;
+  --ok: #8fd19e; --ok-soft: #1f3324; --warn: #f0c46a; --warn-soft: #3a2e14;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); }
+.app { max-width: 440px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+@media (min-width: 520px) {
+  body { padding: 24px 0; }
+  .app { min-height: calc(100vh - 48px); border: 1px solid var(--line); border-radius: 28px; overflow: clip; box-shadow: var(--shadow); }
+}
+.banner { background: var(--warn-soft); color: var(--warn); font-size: 13px; padding: 8px 16px; display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.banner select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; font-size: 13px; color: var(--ink); }
+header.top { padding: 16px 16px 8px; display: flex; align-items: center; gap: 12px; }
+header.top h1 { font-size: 22px; margin: 0; flex: 1; }
+.back { border: 0; background: none; font-size: 22px; padding: 4px 8px 4px 0; cursor: pointer; color: var(--ink); }
+main { flex: 1; padding: 0 16px 96px; overflow-y: auto; }
+nav.tabs { position: sticky; bottom: 0; display: flex; border-top: 1px solid var(--line); background: var(--surface); }
+nav.tabs button { flex: 1; border: 0; background: none; padding: 10px 4px 14px; font-size: 13px; color: var(--ink-2); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+nav.tabs button .ico { font-size: 20px; }
+nav.tabs button[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.badge-dot { background: var(--accent); color: var(--accent-ink); border-radius: 999px; font-size: 11px; padding: 0 6px; margin-left: 4px; }
+section { margin: 16px 0 20px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
+h2 button { text-transform: none; letter-spacing: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+.hero { display: flex; gap: 14px; align-items: center; }
+.avatar { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 20px; color: #fff; flex: none; }
+.avatar.sm { width: 40px; height: 40px; font-size: 16px; }
+.muted { color: var(--ink-2); font-size: 14px; }
+.kv { display: grid; grid-template-columns: 88px 1fr; gap: 6px 12px; font-size: 15px; }
+.kv dt { color: var(--ink-2); }
+.kv dd { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 4px 10px; font-size: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+.chip.theme { background: var(--accent-soft); border-color: transparent; }
+.chip.dont { background: var(--surface-2); }
+.chip button { border: 0; background: none; cursor: pointer; padding: 0 0 0 2px; color: var(--ink-2); font-size: 15px; line-height: 1; }
+.inline-add { display: flex; gap: 6px; margin-top: 8px; }
+.inline-add input { flex: 1; min-width: 0; }
+input[type=text], input[type=url], input:not([type]), select.field, textarea {
+  width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: var(--surface);
+}
+textarea { min-height: 64px; resize: vertical; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px 14px; cursor: pointer; font-size: 14px; font-weight: 600; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.ghost { border-color: transparent; background: none; color: var(--accent); padding: 4px 6px; }
+.btn.small { padding: 5px 10px; font-size: 13px; }
+.btn:disabled { opacity: .6; cursor: default; }
+.wish-head { display: flex; gap: 8px; align-items: flex-start; }
+.wish-head .title { flex: 1; font-weight: 600; }
+.type { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+.wish-meta { font-size: 14px; color: var(--ink-2); margin-top: 4px; }
+.wish-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+.status { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+.status.mine { background: var(--ok-soft); color: var(--ok); }
+.status.taken { background: var(--surface-2); color: var(--ink-2); }
+.love { border: 0; background: none; cursor: pointer; font-size: 18px; line-height: 1; padding: 0; }
+.person-row { display: flex; gap: 12px; align-items: center; cursor: pointer; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
+.person-row .grow { flex: 1; min-width: 0; }
+.person-row .name { font-weight: 600; }
+.countdown { text-align: right; font-size: 13px; color: var(--ink-2); }
+.countdown strong { display: block; font-size: 18px; color: var(--ink); }
+.notif { display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; margin-bottom: 10px; box-shadow: var(--shadow); cursor: pointer; width: 100%; text-align: left; }
+.notif .app-ico { width: 36px; height: 36px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 18px; flex: none; }
+.notif .when { font-size: 12px; color: var(--ink-2); }
+.notif .t { font-weight: 600; }
+.xmas-row { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.xmas-row:first-of-type { border-top: 0; }
+.fab { position: fixed; bottom: 76px; left: 50%; transform: translateX(calc(min(220px, 50vw) - 100% - 16px)); background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px; padding: 14px 20px; font-weight: 700; box-shadow: var(--shadow); cursor: pointer; font-size: 15px; }
+.empty { text-align: center; color: var(--ink-2); padding: 18px 8px; font-size: 15px; }
+.hint { font-size: 13px; color: var(--ink-2); margin: 6px 0 0; }
+dialog { border: 0; border-radius: 20px; padding: 0; width: min(420px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(0,0,0,.4); }
+dialog form { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+dialog h3 { margin: 0; font-size: 19px; }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--ink-2); }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { flex: 1; border: 0; background: none; padding: 8px 4px; cursor: pointer; font-size: 14px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.row { display: flex; gap: 8px; justify-content: flex-end; }
+.toast { position: fixed; left: 50%; bottom: 140px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+.pot { border: 1.5px solid var(--accent); }
+.pot-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 700; font-size: 17px; }
+.bar { height: 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
+.bar > span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.big { font-size: 26px; font-weight: 700; }
+.hist { display: flex; gap: 14px; font-size: 13px; color: var(--ink-2); margin-top: 6px; flex-wrap: wrap; }
+.pledges { list-style: none; padding: 0; margin: 8px 0 0; font-size: 15px; }
+.pledges li { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px solid var(--line); }
+.pledges li:first-child { border-top: 0; }
+label.check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
+label.check input { margin-top: 3px; }
+.money { display: flex; align-items: center; gap: 6px; }
+.money input { width: 110px; }
+.why { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.why span { font-size: 12px; background: var(--accent-soft); border-radius: 6px; padding: 2px 7px; }
+.src-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+.src-row:first-child { border-top: 0; padding-top: 0; }
+.page-seg { margin: 4px 0 8px; background: var(--surface); }
+.privacy { font-size: 13px; color: var(--ok); background: var(--ok-soft); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="banner">
+    <span>Prototype · viewing as
+      <select id="viewAs" aria-label="Switch which family member you are"></select>
+    </span>
+    <button class="btn ghost small" data-action="reset">Reset demo</button>
+  </div>
+  <header class="top" id="header"></header>
+  <main id="main"></main>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+<button class="fab" id="fab" data-action="open-add" hidden>＋ Add a wish</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+
+<script>
+(() => {
+  const KEY = 'giftprofile.v2';
+  const DAY = 864e5;
+  const pad = n => String(n).padStart(2, '0');
+  const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const mmdd = offset => { const d = new Date(today().getTime() + offset * DAY); return `${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Math.random().toString(36).slice(2, 9);
+
+  // ---------- Seed data: birthdays are placed relative to today so nudges always show ----------
+  function seed() {
+    return {
+      viewer: 'olly',
+      order: ['olly', 'mum', 'dad', 'sam'],
+      people: {
+        olly: {
+          name: 'Olly', color: '#b4462f', birthday: mmdd(150),
+          history: [{ year: 2023, total: 380 }, { year: 2024, total: 420 }, { year: 2025, total: 450 }],
+          pot: null,
+          events: ['Running my first half marathon in April'], social: ['Strava'], shareRecs: true, dismissed: [], recRes: {},
+          about: { sizes: 'T-shirt M · jeans 32/32 · shoes UK 9', colours: 'Navy, olive, grey', brands: 'Patagonia, Muji, Uniqlo', treats: 'Sports massage, good coffee, the Lake District' },
+          dont: ['Scented candles', 'Novelty socks', 'Already own AirPods'],
+          themes: ['Getting fitter', 'Learning to cook'],
+          wishes: [
+            { id: uid(), type: 'idea', title: 'New rain jacket', notes: 'Size M, neutral colour, packs small', band: '££', loved: true },
+            { id: uid(), type: 'item', title: "Chef's knife, 20cm", url: 'https://example.com/chefs-knife', price: '£85', notes: '', res: { by: 'mum', status: 'reserved' } },
+            { id: uid(), type: 'experience', title: 'Yoga class pack', notes: '10-class pass', location: 'Any studio in Bristol', dates: 'Weekday evenings', url: '' },
+            { id: uid(), type: 'idea', title: 'Running headphones', notes: 'Something that stays in', band: '£' }
+          ]
+        },
+        mum: {
+          name: 'Mum', color: '#3f6f8f', birthday: mmdd(20),
+          history: [{ year: 2023, total: 300 }, { year: 2024, total: 340 }, { year: 2025, total: 310 }],
+          pot: { open: true, purpose: 'A spa weekend away', target: 320, showTarget: true, pledges: [{ by: 'dad', amount: 100 }] },
+          events: ['Retiring in March'], social: ['Pinterest'], shareRecs: true, dismissed: [], recRes: {},
+          about: { sizes: 'Dress 12 · gloves S · shoes UK 5', colours: 'Soft blues, cream', brands: 'Boden, Crabtree & Evelyn', treats: 'Spa days, afternoon tea, garden centres' },
+          dont: ['Chocolate', 'Ornaments', 'Anything lavender'],
+          themes: ['Looking after myself', 'More time in the garden'],
+          wishes: [
+            { id: uid(), type: 'experience', title: 'Spa day', notes: 'Somewhere with a pool', location: 'Within an hour of Bath', dates: 'A weekend in spring', url: 'https://example.com/spa', loved: true },
+            { id: uid(), type: 'idea', title: 'Good gardening gloves', notes: 'Size S, thorn-proof', band: '£' },
+            { id: uid(), type: 'item', title: 'Vegetable cookbook', url: 'https://example.com/cookbook', price: '£27', notes: '' }
+          ]
+        },
+        dad: {
+          name: 'Dad', color: '#4d7a45', birthday: mmdd(10),
+          history: [{ year: 2023, total: 260 }, { year: 2024, total: 300 }, { year: 2025, total: 280 }],
+          pot: null,
+          events: [], social: [], shareRecs: true, dismissed: [], recRes: {},
+          about: { sizes: 'Jumper L · shoes UK 10 wide', colours: 'Green, brown, navy', brands: 'Rohan, Barbour', treats: 'Cricket, real ale, long walks' },
+          dont: ['Aftershave', 'Gadgets with apps'],
+          themes: ['Walking more'],
+          wishes: [
+            { id: uid(), type: 'idea', title: 'Walking boots', notes: 'UK 10, wide fit, waterproof', band: '£££' },
+            { id: uid(), type: 'experience', title: 'Day at a test match', notes: 'Any ground, any team', location: 'Lord’s or Edgbaston', dates: 'Summer', url: '' },
+            { id: uid(), type: 'item', title: 'Bird feeder camera', url: 'https://example.com/bird-cam', price: '£120', notes: '', res: { by: 'sam', status: 'bought' } }
+          ]
+        },
+        sam: {
+          name: 'Sam', color: '#7a4f8f', birthday: mmdd(90),
+          history: [{ year: 2023, total: 200 }, { year: 2024, total: 240 }, { year: 2025, total: 260 }],
+          pot: { open: true, purpose: 'Deposit for our first home', target: 250, showTarget: false, pledges: [] },
+          events: ['Moving into our first flat'], social: ['Instagram'], shareRecs: true, dismissed: [], recRes: {},
+          about: { sizes: 'Top S · shoes UK 6', colours: 'Mustard, black', brands: 'Arket, COS', treats: 'Gigs, plants, brunch' },
+          dont: ['Fast fashion', 'Bath sets'],
+          themes: ['Saving for our first home'],
+          wishes: [
+            { id: uid(), type: 'idea', title: 'Big leafy plant', notes: 'Hard to kill, for a north-facing flat', band: '££' },
+            { id: uid(), type: 'item', title: 'Record cleaning kit', url: 'https://example.com/record-kit', price: '£35', notes: '' }
+          ]
+        }
+      }
+    };
+  }
+
+  let state;
+  try { state = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { state = seed(); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+
+  // UI-only state
+  let tab = 'me';         // me (wishes) | recs | family | nudges
+  let viewing = null;     // person id when looking at someone's profile
+  let seg = 'wishes';     // wishes | recs, when looking at someone's profile
+  let addType = 'idea';
+
+  const $ = id => document.getElementById(id);
+  const P = id => state.people[id];
+  const me = () => P(state.viewer);
+  const others = () => state.order.filter(id => id !== state.viewer);
+
+  // ---------- Dates ----------
+  function nextDate(md) {
+    const [m, d] = md.split('-').map(Number); const t = today();
+    let x = new Date(t.getFullYear(), m - 1, d);
+    if (x < t) x = new Date(t.getFullYear() + 1, m - 1, d);
+    return x;
+  }
+  const daysUntil = d => Math.round((d - today()) / DAY);
+  const fmtDate = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+  function occasions(id) {
+    return [
+      { label: 'Birthday', date: nextDate(P(id).birthday) },
+      { label: 'Christmas', date: nextDate('12-25') }
+    ].sort((a, b) => a.date - b.date);
+  }
+  const daysLabel = n => n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`;
+  const stage = n => n <= 14 ? '2 weeks' : n <= 28 ? '4 weeks' : null;
+
+  // ---------- Pot ----------
+  const money = n => '£' + Number(n).toLocaleString('en-GB');
+  // Suggested pot: average yearly total the family spent on this person's gifts, rounded to £10
+  function suggestedPot(id) {
+    const h = P(id).history || [];
+    if (!h.length) return 0;
+    return Math.round(h.reduce((s, x) => s + x.total, 0) / h.length / 10) * 10;
+  }
+  const pledged = pot => pot.pledges.reduce((s, x) => s + x.amount, 0);
+  const myPledge = id => { const pot = P(id).pot; return pot && pot.pledges.find(x => x.by === state.viewer); };
+  // A fair share for the viewer: what's left, split across givers who haven't chipped in yet
+  function fairShare(id) {
+    const pot = P(id).pot, left = Math.max(pot.target - pledged(pot), 0);
+    const waiting = state.order.filter(g => g !== id && !pot.pledges.some(x => x.by === g)).length || 1;
+    return Math.max(Math.round(left / waiting / 5) * 5, 5);
+  }
+  const pct = pot => Math.min(100, Math.round(pledged(pot) / pot.target * 100));
+  const yearsLabel = h => h.length ? (h.length > 1 ? `${h[0].year}–${h[h.length - 1].year}` : `${h[0].year}`) : '';
+
+  // ---------- Recommendations ----------
+  // A small, brand-free catalogue of gift ideas, each tagged with the interests it suits.
+  const CATALOGUE = [
+    ['c1', 'experience', '10k race entry', '£', ['running', 'fitness'], 'A local race to train for'],
+    ['c2', 'experience', 'Sports massage', '££', ['running', 'fitness', 'wellbeing'], 'An hour with a sports therapist'],
+    ['c3', 'item', 'Merino running socks', '£', ['running'], ''],
+    ['c4', 'experience', 'Knife skills cooking class', '££', ['cooking', 'learning'], 'A half-day class'],
+    ['c5', 'item', 'Coffee subscription, 3 months', '££', ['coffee'], 'Beans from small roasters'],
+    ['c6', 'experience', 'Home barista course', '££', ['coffee', 'learning'], ''],
+    ['c7', 'experience', 'Spa day for two', '£££', ['spa', 'wellbeing'], ''],
+    ['c8', 'experience', 'Yoga retreat weekend', '£££', ['yoga', 'wellbeing', 'travel'], ''],
+    ['c9', 'experience', 'Afternoon tea', '££', ['afternoon tea', 'food'], ''],
+    ['c10', 'item', 'Pruning tools set', '££', ['garden'], ''],
+    ['c11', 'item', 'Garden centre voucher', '£', ['garden'], ''],
+    ['c12', 'experience', 'Guided walking weekend', '£££', ['walking', 'outdoors', 'travel'], ''],
+    ['c13', 'item', 'Walking guidebook and maps', '£', ['walking', 'outdoors'], ''],
+    ['c14', 'experience', 'Day at a county cricket match', '££', ['cricket'], ''],
+    ['c15', 'experience', 'Brewery tour', '££', ['ale'], ''],
+    ['c16', 'item', 'Compact binoculars', '££', ['birds', 'outdoors'], ''],
+    ['c17', 'experience', 'Gig tickets', '££', ['music'], ''],
+    ['c18', 'item', 'Houseplant subscription', '££', ['plants', 'newhome'], ''],
+    ['c19', 'experience', 'Pottery taster class', '££', ['art', 'learning'], ''],
+    ['c20', 'item', 'First-home toolkit', '££', ['newhome'], ''],
+    ['c21', 'item', 'Cast-iron casserole dish', '£££', ['cooking', 'newhome'], ''],
+    ['c22', 'experience', 'Bike service', '£', ['cycling'], ''],
+    ['c23', 'experience', 'Cycling day out with bike hire', '££', ['cycling', 'outdoors'], ''],
+    ['c24', 'item', 'Scented candle set', '£', ['newhome', 'wellbeing'], ''],
+    ['c25', 'item', 'Lavender bath set', '£', ['wellbeing', 'spa'], ''],
+    ['c26', 'experience', 'Chocolate tasting', '££', ['food'], ''],
+    ['c27', 'experience', 'Language course', '££', ['learning', 'travel'], ''],
+    ['c28', 'experience', 'Weekend city break', '£££', ['travel'], ''],
+    ['c29', 'experience', 'Brunch for two', '££', ['food'], ''],
+    ['c30', 'item', 'Hiking day pack', '££', ['outdoors', 'walking'], '']
+  ].map(([id, type, title, band, tags, notes]) => ({ id, type, title, band, tags, notes }));
+
+  // Words in goals, life events and "About me" that point to interests
+  const KEYWORDS = [
+    [/\bfit|gym|exercis/i, ['fitness']], [/\brun|marathon|10k/i, ['running']], [/cycl|\bbike/i, ['cycling']],
+    [/yoga/i, ['yoga', 'wellbeing']], [/cook|chef|recipe/i, ['cooking']], [/coffee/i, ['coffee']],
+    [/massage|looking after|self-care|wellbeing|relax/i, ['wellbeing']], [/\bspa\b/i, ['spa', 'wellbeing']],
+    [/afternoon tea/i, ['afternoon tea']], [/garden/i, ['garden']], [/walk|hik|lake district/i, ['walking', 'outdoors']],
+    [/cricket/i, ['cricket']], [/\bale\b|beer/i, ['ale']], [/\bgig|music|record/i, ['music']], [/plant/i, ['plants']],
+    [/first home|new home|\bflat\b|moving/i, ['newhome']], [/retir/i, ['travel', 'learning']], [/travel|trip|holiday/i, ['travel']],
+    [/learn|course/i, ['learning']], [/\bbird/i, ['birds']], [/\bart\b|pottery|paint/i, ['art']], [/brunch|food/i, ['food']]
+  ];
+  const tagsIn = text => { const t = new Set(); for (const [re, tags] of KEYWORDS) if (re.test(text)) tags.forEach(x => t.add(x)); return [...t]; };
+  const tagName = t => ({ newhome: 'new home' }[t] || t);
+
+  // Mock social accounts: the interests each would add if connected. No real connection is made.
+  const SOURCES = ['Instagram', 'Strava', 'Pinterest', 'Spotify'];
+  const SOCIAL = {
+    olly: { Instagram: ['coffee', 'outdoors'], Strava: ['running', 'cycling'], Pinterest: ['cooking'], Spotify: ['music'] },
+    mum: { Instagram: ['travel'], Strava: [], Pinterest: ['garden', 'cooking'], Spotify: [] },
+    dad: { Instagram: ['birds', 'cricket'], Strava: ['walking'], Pinterest: [], Spotify: ['music'] },
+    sam: { Instagram: ['plants', 'art'], Strava: [], Pinterest: ['newhome'], Spotify: ['music'] }
+  };
+  const socialTags = (id, src) => (SOCIAL[id] && SOCIAL[id][src]) || [];
+
+  function signals(id) {
+    const p = P(id), out = [];
+    p.themes.forEach(t => tagsIn(t).forEach(tag => out.push({ tag, label: 'Goal: ' + t })));
+    (p.events || []).forEach(e => tagsIn(e).forEach(tag => out.push({ tag, label: 'Life event: ' + e })));
+    tagsIn(`${p.about.treats} ${p.about.brands}`).forEach(tag => out.push({ tag, label: 'Likes ' + tagName(tag) }));
+    (p.social || []).forEach(src => socialTags(id, src).forEach(tag => out.push({ tag, label: `${src}: ${tagName(tag)}` })));
+    return out;
+  }
+
+  const STOP = new Set(['with', 'that', 'anything', 'already', 'things', 'from', 'gives', 'health']);
+  function recsFor(id) {
+    const p = P(id), sig = signals(id);
+    const dontWords = p.dont.flatMap(d => d.toLowerCase().split(/[^a-z]+/)).filter(w => w.length > 3 && !STOP.has(w)).map(w => w.replace(/s$/, ''));
+    let hidden = 0;
+    const list = CATALOGUE
+      .map(r => ({ ...r, why: [...new Set(sig.filter(s => r.tags.includes(s.tag)).map(s => s.label))] }))
+      .filter(r => r.why.length)
+      .filter(r => !p.wishes.some(w => w.fromRec === r.id || r.title.toLowerCase().includes(w.title.toLowerCase())))
+      .filter(r => !(p.dismissed || []).includes(r.id))
+      .filter(r => { const bad = dontWords.some(w => r.title.toLowerCase().includes(w)); if (bad) hidden++; return !bad; })
+      .sort((a, b) => b.why.length - a.why.length);
+    return { list: list.slice(0, 10), hidden };
+  }
+
+  // What the viewer has done for a person
+  function myGiftsFor(id) {
+    const recRes = Object.values(P(id).recRes || {}).filter(r => r.by === state.viewer);
+    const w = P(id).wishes.filter(w => w.res && w.res.by === state.viewer).map(x => x.res).concat(recRes).map(res => ({ res }));
+    if (w.some(x => x.res.status === 'bought')) return { text: 'Bought', cls: 'mine' };
+    if (w.length) return { text: 'Reserved', cls: 'mine' };
+    if (myPledge(id)) return { text: 'Chipped in', cls: 'mine' };
+    return { text: 'No idea yet', cls: 'taken' };
+  }
+
+  // ---------- Rendering ----------
+  function render() {
+    const sel = $('viewAs');
+    sel.innerHTML = state.order.map(id => `<option value="${id}" ${id === state.viewer ? 'selected' : ''}>${esc(P(id).name)}</option>`).join('');
+
+    const nudgeCount = nudges().length;
+    $('tabs').innerHTML = [
+      ['me', '🎁', 'Wishes'], ['recs', '✨', 'Recommended'], ['family', '👪', 'Family'], ['nudges', '🔔', 'Nudges']
+    ].map(([k, i, l]) => `<button data-action="tab" data-tab="${k}" ${tab === k && !viewing ? 'aria-current="page"' : ''}>
+      <span class="ico" aria-hidden="true">${i}</span><span>${l}${k === 'nudges' && nudgeCount ? `<span class="badge-dot">${nudgeCount}</span>` : ''}</span></button>`).join('');
+
+    $('fab').hidden = !(tab === 'me' && !viewing);
+
+    if (viewing) return renderTheirs(viewing);
+    if (tab === 'me') return renderMine();
+    if (tab === 'recs') return renderRecsMine();
+    if (tab === 'family') return renderFamily();
+    return renderNudges();
+  }
+
+  function avatar(id, sm) { const p = P(id); return `<div class="avatar ${sm ? 'sm' : ''}" style="background:${p.color}" aria-hidden="true">${esc(p.name[0])}</div>`; }
+
+  function aboutBlock(p) {
+    const a = p.about;
+    return `<dl class="kv">
+      <dt>Sizes</dt><dd>${esc(a.sizes) || '<span class="muted">—</span>'}</dd>
+      <dt>Colours</dt><dd>${esc(a.colours) || '<span class="muted">—</span>'}</dd>
+      <dt>Brands</dt><dd>${esc(a.brands) || '<span class="muted">—</span>'}</dd>
+      <dt>Treats</dt><dd>${esc(a.treats) || '<span class="muted">—</span>'}</dd>
+    </dl>`;
+  }
+
+  const TYPE = { idea: 'Rough idea', item: 'Exact item', experience: 'Experience' };
+  function wishMeta(w) {
+    const bits = [];
+    if (w.type === 'idea' && w.band) bits.push(esc(w.band));
+    if (w.price) bits.push(esc(w.price));
+    if (w.location) bits.push('📍 ' + esc(w.location));
+    if (w.dates) bits.push('🗓 ' + esc(w.dates));
+    let html = '';
+    if (w.notes) html += `<div class="wish-meta">${esc(w.notes)}</div>`;
+    if (bits.length) html += `<div class="wish-meta">${bits.join(' · ')}</div>`;
+    if (w.url) html += `<div class="wish-meta"><a href="${esc(w.url)}" target="_blank" rel="noopener">Open link ↗</a></div>`;
+    return html;
+  }
+
+  function renderMine() {
+    const p = me();
+    const occ = occasions(state.viewer)[0];
+    $('header').innerHTML = `<h1>My wishes</h1>`;
+    $('main').innerHTML = `
+      <section class="card hero">${avatar(state.viewer)}
+        <div><div style="font-weight:700;font-size:18px">${esc(p.name)}</div>
+        <div class="muted">Birthday ${fmtDate(nextDate(p.birthday))} · next: ${occ.label} ${daysLabel(daysUntil(occ.date))}</div></div>
+      </section>
+
+      ${potMine(p)}
+
+      <section>
+        <h2>Wishes <span class="muted" style="text-transform:none;letter-spacing:0">${p.wishes.length}</span></h2>
+        ${p.wishes.length ? p.wishes.map(w => `
+          <div class="card">
+            <div class="wish-head">
+              <button class="love" data-action="love" data-id="${w.id}" aria-label="${w.loved ? 'Unmark' : 'Mark'} as would really love" title="Would really love">${w.loved ? '❤️' : '🤍'}</button>
+              <div class="title">${esc(w.title)}</div><span class="type">${TYPE[w.type]}</span>
+            </div>
+            ${wishMeta(w)}
+            <div class="wish-actions"><button class="btn ghost small" data-action="del-wish" data-id="${w.id}">Remove</button></div>
+          </div>`).join('') : `<div class="card empty">Nothing yet. Add the next thing you think of — a rough idea is fine.</div>`}
+        <p class="privacy">🔒 You'll never see what your family has reserved for you, so surprises are kept.</p>
+      </section>
+
+      <section>
+        <h2>About me <button class="btn ghost small" data-action="edit-about">Edit</button></h2>
+        <div class="card">${aboutBlock(p)}</div>
+      </section>
+
+      <section>
+        <h2>Please don't</h2>
+        <div class="card">
+          <div class="chips">${p.dont.map((t, i) => `<span class="chip dont">${esc(t)}<button data-action="del-chip" data-list="dont" data-i="${i}" aria-label="Remove ${esc(t)}">×</button></span>`).join('') || '<span class="muted">Dislikes, allergies, things you already own</span>'}</div>
+          <form class="inline-add" data-form="chip" data-list="dont"><input name="v" placeholder="e.g. Scented candles" aria-label="New please-don't item"><button class="btn small">Add</button></form>
+        </div>
+      </section>`;
+  }
+
+  function potMine(p) {
+    const sug = suggestedPot(state.viewer), h = p.history || [];
+    const basis = sug ? `Your family spent an average of ${money(sug)} a year on your gifts (${yearsLabel(h)}).` : '';
+    if (!p.pot) return `<section>
+      <h2>Gift pot</h2>
+      <div class="card">
+        <div style="font-weight:600">Rather have one big thing than lots of small ones?</div>
+        <p class="muted" style="margin:4px 0 10px">Open a pot and family can chip in towards it instead of buying separate gifts.</p>
+        ${sug ? `<div class="muted">Suggested pot</div><div class="big">${money(sug)}</div>
+          <div class="hint">${basis}</div>
+          <div class="hist">${h.map(x => `<span>${x.year}: ${money(x.total)}</span>`).join('')}</div>` : ''}
+        <div class="wish-actions"><button class="btn primary" data-action="edit-pot">Set up a pot</button></div>
+      </div></section>`;
+    const pot = p.pot, got = pledged(pot), n = pot.pledges.length;
+    return `<section>
+      <h2>My gift pot <span class="status ${pot.open ? 'mine' : 'taken'}" style="text-transform:none;letter-spacing:0">${pot.open ? 'Open' : 'Paused'}</span></h2>
+      <div class="card pot">
+        <div class="pot-title"><span>${esc(pot.purpose)}</span><span>${money(pot.target)}</span></div>
+        <div class="bar" role="progressbar" aria-valuenow="${pct(pot)}" aria-valuemin="0" aria-valuemax="100" aria-label="Pot progress"><span style="width:${pct(pot)}%"></span></div>
+        <div class="muted">${money(got)} pledged${n ? ` by ${n} ${n === 1 ? 'person' : 'people'}` : ' so far'} · ${pot.showTarget ? 'givers can see the target' : 'target hidden from givers'}</div>
+        <p class="hint">You see the total, never who gave what. ${sug ? `Suggested from your history: ${money(sug)}.` : ''}</p>
+        <div class="wish-actions">
+          <button class="btn small" data-action="edit-pot">Edit</button>
+          <button class="btn small" data-action="toggle-pot">${pot.open ? 'Pause pot' : 'Reopen pot'}</button>
+          <button class="btn ghost small" data-action="close-pot">Close pot</button>
+        </div>
+      </div></section>`;
+  }
+
+  function potTheirs(id) {
+    const p = P(id), pot = p.pot;
+    if (!pot || !pot.open) return '';
+    const got = pledged(pot), mine = myPledge(id);
+    return `<section>
+      <h2>${esc(p.name)}'s gift pot</h2>
+      <div class="card pot">
+        <div class="pot-title"><span>${esc(pot.purpose)}</span>${pot.showTarget ? `<span>${money(pot.target)}</span>` : ''}</div>
+        ${pot.showTarget
+          ? `<div class="bar" role="progressbar" aria-valuenow="${pct(pot)}" aria-valuemin="0" aria-valuemax="100" aria-label="Pot progress"><span style="width:${pct(pot)}%"></span></div>
+             <div class="muted">${money(got)} pledged · ${money(Math.max(pot.target - got, 0))} to go</div>`
+          : `<div class="muted" style="margin-top:6px">${money(got)} pledged so far</div>`}
+        ${pot.pledges.length ? `<ul class="pledges">${pot.pledges.map(x => `<li><span>${x.by === state.viewer ? 'You' : esc(P(x.by).name)}</span><span>${money(x.amount)}</span></li>`).join('')}</ul>` : ''}
+        ${mine
+          ? `<div class="wish-actions"><span class="status mine">You're putting in ${money(mine.amount)}</span><button class="btn ghost small" data-action="unpledge" data-id="${id}">Remove</button></div>`
+          : `<form class="wish-actions" data-form="pledge" data-id="${id}">
+               <label class="money"><span aria-hidden="true">£</span><input name="amount" inputmode="numeric" type="number" min="1" step="1" value="${pot.showTarget ? fairShare(id) : ''}" placeholder="Amount" aria-label="Amount to chip in, in pounds"></label>
+               <button class="btn primary small">Chip in</button>
+             </form>`}
+        <p class="hint">Only givers see who chipped in. Money is sent to ${esc(p.name)} directly, outside the app, in this version.</p>
+      </div></section>`;
+  }
+
+  function openPot() {
+    const p = me(), pot = p.pot || {}, sug = suggestedPot(state.viewer);
+    dlg.innerHTML = `<form data-form="pot" method="dialog">
+      <h3>${p.pot ? 'Edit my gift pot' : 'Set up a gift pot'}</h3>
+      <label class="f">What's it for?<input name="purpose" required value="${esc(pot.purpose || '')}" placeholder="e.g. A weekend in Lisbon"></label>
+      <label class="f">Target amount (£)<input name="target" type="number" min="1" step="1" required value="${pot.target || sug || ''}"></label>
+      ${sug ? `<p class="hint" style="margin:-6px 0 0">Suggested ${money(sug)}: the average your family spent on your gifts a year (${yearsLabel(p.history)}).</p>` : ''}
+      <label class="check"><input type="checkbox" name="showTarget" ${pot.showTarget === false ? '' : 'checked'}> <span>Let givers see the target and progress</span></label>
+      <div class="row"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn primary">Save</button></div>
+    </form>`;
+    dlg.showModal();
+  }
+
+  function recCard(r, id) {
+    const own = id === state.viewer;
+    let actions;
+    if (own) {
+      actions = `<button class="btn small primary" data-action="rec-add" data-rid="${r.id}">Add to my wishes</button>
+                 <button class="btn ghost small" data-action="rec-dismiss" data-rid="${r.id}">Not for me</button>`;
+    } else {
+      const res = (P(id).recRes || {})[r.id];
+      const b = (st, label, cls = 'btn small') => `<button class="${cls}" data-action="rec-res" data-pid="${id}" data-rid="${r.id}" data-status="${st}">${label}</button>`;
+      if (!res) actions = b('reserved', 'Reserve', 'btn small primary') + b('bought', 'Mark bought');
+      else if (res.by === state.viewer) actions = res.status === 'bought'
+        ? `<span class="status mine">✓ You bought this</span>${b('', 'Undo', 'btn ghost small')}`
+        : `<span class="status mine">Reserved by you</span>${b('bought', 'Mark bought')}${b('', 'Release', 'btn ghost small')}`;
+      else actions = `<span class="status taken">${res.status === 'bought' ? 'Bought' : 'Reserved'} by ${esc(P(res.by).name)}</span>`;
+    }
+    return `<div class="card">
+      <div class="wish-head"><div class="title">${esc(r.title)}</div><span class="type">${TYPE[r.type]}</span></div>
+      <div class="wish-meta">${esc(r.band)}${r.notes ? ' · ' + esc(r.notes) : ''}</div>
+      <div class="why" aria-label="Why this was recommended">${r.why.map(w => `<span>${esc(w)}</span>`).join('')}</div>
+      <div class="wish-actions">${actions}</div>
+    </div>`;
+  }
+
+  function chipList(p, list, empty, placeholder, cls) {
+    return `<div class="chips">${p[list].map((t, i) => `<span class="chip ${cls}">${esc(t)}<button data-action="del-chip" data-list="${list}" data-i="${i}" aria-label="Remove ${esc(t)}">×</button></span>`).join('') || `<span class="muted">${empty}</span>`}</div>
+      <form class="inline-add" data-form="chip" data-list="${list}"><input name="v" placeholder="${placeholder}" aria-label="Add to ${list}"><button class="btn small">Add</button></form>`;
+  }
+
+  function renderRecsMine() {
+    const p = me(), { list, hidden } = recsFor(state.viewer), nDismissed = (p.dismissed || []).length;
+    $('header').innerHTML = `<h1>Recommended for me</h1>`;
+    $('main').innerHTML = `
+      <p class="muted" style="margin-top:0">For when you don't know what you want. Ideas based on your goals, interests and life events. Add the good ones to your wishes.</p>
+      <section>
+        <h2>Ideas for you <span class="muted" style="text-transform:none;letter-spacing:0">${list.length}</span></h2>
+        ${list.map(r => recCard(r, state.viewer)).join('') || '<div class="card empty">No ideas yet. Add a goal, a life event or connect an account below.</div>'}
+        ${hidden ? `<p class="hint">${hidden} idea${hidden > 1 ? 's' : ''} hidden because ${hidden > 1 ? 'they match' : 'it matches'} your “Please don't” list.</p>` : ''}
+        ${nDismissed ? `<p class="hint">${nDismissed} marked “not for me”. <button class="btn ghost small" data-action="rec-undismiss">Show them again</button></p>` : ''}
+      </section>
+
+      <section>
+        <h2>Goals and themes</h2>
+        <div class="card">${chipList(p, 'themes', 'What are you working towards this year?', 'e.g. Getting fitter', 'theme')}</div>
+      </section>
+
+      <section>
+        <h2>Life events</h2>
+        <div class="card">${chipList(p, 'events', 'New job, new home, a big race, retiring…', 'e.g. Moving into our first flat', 'dont')}</div>
+      </section>
+
+      <section>
+        <h2>Connected accounts</h2>
+        <div class="card">
+          ${SOURCES.map(src => {
+            const on = (p.social || []).includes(src), tags = socialTags(state.viewer, src);
+            return `<div class="src-row"><div><div style="font-weight:600">${src}</div>
+              <div class="muted">${on ? (tags.length ? 'Adds: ' + tags.map(tagName).join(', ') : 'Nothing gift-related found') : 'Not connected'}</div></div>
+              <button class="btn small ${on ? '' : 'primary'}" data-action="toggle-social" data-src="${src}">${on ? 'Disconnect' : 'Connect'}</button></div>`;
+          }).join('')}
+          <p class="hint">Prototype: no real account is connected. In the real app, only interests are read, never posts, photos or contacts, and nothing is shared with brands.</p>
+        </div>
+      </section>
+
+      <section>
+        <div class="card"><label class="check"><input type="checkbox" data-action="toggle-share-recs" ${p.shareRecs ? 'checked' : ''}>
+          <span>Show my recommendations to my family<br><span class="muted">They see the ideas and why they were suggested. You never see what they reserve.</span></span></label></div>
+      </section>`;
+  }
+
+  function recsTheirs(id) {
+    const p = P(id);
+    if (!p.shareRecs) return `<div class="card empty">${esc(p.name)} keeps their recommendations private. Their wishes are still open to you.</div>`;
+    const { list } = recsFor(id);
+    return `
+      ${p.themes.length ? `<section><h2>What matters to ${esc(p.name)} right now</h2><div class="chips">${p.themes.map(t => `<span class="chip theme">${esc(t)}</span>`).join('')}</div></section>` : ''}
+      ${(p.events || []).length ? `<section><h2>Life events</h2><div class="chips">${p.events.map(t => `<span class="chip dont">${esc(t)}</span>`).join('')}</div></section>` : ''}
+      <section><h2>Ideas for ${esc(p.name)}</h2>
+        ${list.map(r => recCard(r, id)).join('') || '<div class="card empty">No recommendations yet.</div>'}
+        <p class="hint">Suggested from ${esc(p.name)}'s goals, interests and life events, and checked against their “Please don't” list. Reservations are never shown to ${esc(p.name)}.</p>
+      </section>`;
+  }
+
+  function renderFamily() {
+    $('header').innerHTML = `<h1>Family</h1>`;
+    const rows = others().map(id => ({ id, occ: occasions(id)[0] })).sort((a, b) => a.occ.date - b.occ.date);
+    $('main').innerHTML = `<section>
+      ${rows.map(({ id, occ }) => {
+        const st = myGiftsFor(id), n = daysUntil(occ.date);
+        return `<button class="person-row" data-action="open-person" data-id="${id}">
+          ${avatar(id, true)}
+          <div class="grow"><div class="name">${esc(P(id).name)}</div>
+            <div class="muted">${occ.label}, ${fmtDate(occ.date)} · <span class="status ${st.cls}" style="padding:1px 8px">${st.text}</span></div></div>
+          <div class="countdown"><strong>${n}</strong>days</div>
+        </button>`;
+      }).join('')}
+      <p class="hint">Inviting family is coming in the real app. In this prototype, use “viewing as” at the top to switch between people.</p>
+    </section>`;
+  }
+
+  function giverActions(w) {
+    const r = w.res;
+    if (!r) return `<button class="btn small primary" data-action="reserve" data-id="${w.id}">Reserve</button>
+                    <button class="btn small" data-action="bought" data-id="${w.id}">Mark bought</button>`;
+    if (r.by === state.viewer) {
+      if (r.status === 'bought') return `<span class="status mine">✓ You bought this</span><button class="btn ghost small" data-action="unreserve" data-id="${w.id}">Undo</button>`;
+      return `<span class="status mine">Reserved by you</span>
+              <button class="btn small" data-action="bought" data-id="${w.id}">Mark bought</button>
+              <button class="btn ghost small" data-action="unreserve" data-id="${w.id}">Release</button>`;
+    }
+    return `<span class="status taken">${r.status === 'bought' ? 'Bought' : 'Reserved'} by ${esc(P(r.by).name)}</span>`;
+  }
+
+  function renderTheirs(id) {
+    const p = P(id);
+    const occ = occasions(id)[0];
+    $('header').innerHTML = `<button class="back" data-action="back" aria-label="Back">‹</button><h1>${esc(p.name)}</h1>`;
+    const wishes = [...p.wishes].sort((a, b) => (b.loved ? 1 : 0) - (a.loved ? 1 : 0));
+    $('main').innerHTML = `
+      <section class="card hero">${avatar(id)}
+        <div><div style="font-weight:700;font-size:18px">${esc(p.name)}</div>
+        <div class="muted">${occ.label} ${fmtDate(occ.date)} · ${daysLabel(daysUntil(occ.date))}</div></div>
+      </section>
+      <div class="seg page-seg" role="group" aria-label="Show wishes or recommendations">
+        <button data-action="seg" data-seg="wishes" aria-pressed="${seg === 'wishes'}">Wishes</button>
+        <button data-action="seg" data-seg="recs" aria-pressed="${seg === 'recs'}">Recommended</button>
+      </div>
+      ${seg === 'recs' ? recsTheirs(id) : ''}
+      <div ${seg === 'recs' ? 'hidden' : ''}>
+      ${potTheirs(id)}
+      <section>
+        <h2>Wishes</h2>
+        ${wishes.map(w => `
+          <div class="card">
+            <div class="wish-head">${w.loved ? '<span title="Would really love" aria-label="Would really love">❤️</span>' : ''}
+              <div class="title">${esc(w.title)}</div><span class="type">${TYPE[w.type]}</span></div>
+            ${wishMeta(w)}
+            ${w.type === 'experience' ? '<div class="hint">Give it as a voucher or a booking.</div>' : ''}
+            <div class="wish-actions">${giverActions(w)}</div>
+          </div>`).join('') || '<div class="card empty">No wishes yet.</div>'}
+        <p class="hint">Reservations are shared with other givers, never with ${esc(p.name)}.</p>
+      </section>
+      <section><h2>About ${esc(p.name)}</h2><div class="card">${aboutBlock(p)}</div></section>
+      <section><h2>Please don't</h2><div class="chips">${p.dont.map(t => `<span class="chip dont">🚫 ${esc(t)}</span>`).join('') || '<span class="muted">Nothing listed</span>'}</div></section>
+      </div>`;
+  }
+
+  function nudges() {
+    const out = [];
+    const xmas = nextDate('12-25'), xd = daysUntil(xmas);
+    for (const id of others()) {
+      const b = nextDate(P(id).birthday), n = daysUntil(b), s = stage(n);
+      if (s && n !== xd) out.push({ kind: 'birthday', id, n, stage: s, date: b });
+    }
+    if (stage(xd)) out.push({ kind: 'christmas', n: xd, stage: stage(xd), date: xmas });
+    return out.sort((a, b) => a.n - b.n);
+  }
+
+  function renderNudges() {
+    $('header').innerHTML = `<h1>Nudges</h1>`;
+    const list = nudges();
+    $('main').innerHTML = `<section>
+      <p class="muted" style="margin-top:0">This is how reminders would arrive on your phone: 4 weeks and 2 weeks before each occasion, with their shortlist.</p>
+      ${list.map(nu => {
+        if (nu.kind === 'birthday') {
+          const p = P(nu.id), top = [...p.wishes].sort((a, b) => (b.loved ? 1 : 0) - (a.loved ? 1 : 0)).filter(w => !w.res).slice(0, 3);
+          const st = myGiftsFor(nu.id);
+          return `<button class="notif" data-action="open-person" data-id="${nu.id}">
+            <div class="app-ico" aria-hidden="true">🎁</div>
+            <div style="flex:1;min-width:0"><div class="when">${nu.stage} reminder · ${fmtDate(nu.date)}</div>
+              <div class="t">${esc(p.name)}'s birthday is ${daysLabel(nu.n)}</div>
+              <div class="muted">${st.cls === 'mine' ? `You've ${st.text.toLowerCase()}${st.text === 'Chipped in' ? '' : ' something'}. ` : ''}${top.length ? 'Still free: ' + top.map(w => esc(w.title)).join(', ') : 'Everything on their list is taken.'}</div>
+              ${p.shareRecs && recsFor(nu.id).list.length ? `<div class="muted">✨ ${recsFor(nu.id).list.length} recommendations if you're stuck</div>` : ''}
+              ${p.pot && p.pot.open ? `<div class="muted">🎯 Pot: ${esc(p.pot.purpose)}${p.pot.showTarget ? ` · ${money(pledged(p.pot))} of ${money(p.pot.target)}` : ''}</div>` : ''}
+              ${p.themes.length ? `<div class="chips" style="margin-top:6px">${p.themes.map(t => `<span class="chip theme" style="font-size:12px">${esc(t)}</span>`).join('')}</div>` : ''}
+            </div></button>`;
+        }
+        return `<div class="notif" style="cursor:default;display:block">
+          <div style="display:flex;gap:12px;align-items:center"><div class="app-ico" aria-hidden="true">🎄</div>
+            <div><div class="when">${nu.stage} reminder · ${fmtDate(nu.date)}</div><div class="t">Christmas is ${daysLabel(nu.n)}</div></div></div>
+          <div style="margin-top:8px">${others().map(id => { const st = myGiftsFor(id); return `<div class="xmas-row"><button class="btn ghost small" style="padding:0" data-action="open-person" data-id="${id}">${esc(P(id).name)}</button><span class="status ${st.cls}">${st.text}</span></div>`; }).join('')}</div>
+        </div>`;
+      }).join('') || '<div class="card empty">Nothing coming up in the next 4 weeks. Relax.</div>'}
+    </section>`;
+  }
+
+  // ---------- Dialogs ----------
+  const dlg = $('dlg');
+  function openAdd() {
+    const f = t => ({
+      idea: `<label class="f">Notes<textarea name="notes" placeholder="Size, colour, anything that helps"></textarea></label>
+             <label class="f">Price band<select class="field" name="band"><option value="">Not sure</option><option>£</option><option>££</option><option>£££</option></select></label>`,
+      item: `<label class="f">Shop link<input type="url" name="url" placeholder="https://"></label>
+             <label class="f">Price<input name="price" placeholder="£"></label>
+             <p class="hint" style="margin:0">In the real app, the title, image and price fill in from the link.</p>`,
+      experience: `<label class="f">Provider link (optional)<input type="url" name="url" placeholder="https://"></label>
+             <label class="f">Where<input name="location" placeholder="e.g. Any spa near Bath"></label>
+             <label class="f">When<input name="dates" placeholder="e.g. A weekend in spring"></label>
+             <label class="f">Notes<textarea name="notes"></textarea></label>`
+    }[t]);
+    dlg.innerHTML = `<form data-form="add" method="dialog">
+      <h3>Add a wish</h3>
+      <div class="seg" role="group" aria-label="Kind of wish">
+        ${Object.entries(TYPE).map(([k, l]) => `<button type="button" data-action="add-type" data-type="${k}" aria-pressed="${addType === k}">${l}</button>`).join('')}
+      </div>
+      <label class="f">What is it?<input name="title" required placeholder="${addType === 'idea' ? 'e.g. New rain jacket' : addType === 'item' ? 'e.g. Chef’s knife' : 'e.g. Yoga classes'}" autocomplete="off"></label>
+      ${f(addType)}
+      <div class="row"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn primary">Save</button></div>
+    </form>`;
+    if (!dlg.open) dlg.showModal();
+    dlg.querySelector('[name=title]').focus();
+  }
+
+  function openAbout() {
+    const a = me().about;
+    dlg.innerHTML = `<form data-form="about" method="dialog">
+      <h3>About me</h3>
+      <label class="f">Sizes<input name="sizes" value="${esc(a.sizes)}"></label>
+      <label class="f">Favourite colours<input name="colours" value="${esc(a.colours)}"></label>
+      <label class="f">Brands I like<input name="brands" value="${esc(a.brands)}"></label>
+      <label class="f">Favourite treats and places<input name="treats" value="${esc(a.treats)}"></label>
+      <div class="row"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn primary">Save</button></div>
+    </form>`;
+    dlg.showModal();
+  }
+
+  let toastT;
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); }
+
+  const findWish = id => { for (const pid of state.order) { const w = P(pid).wishes.find(w => w.id === id); if (w) return { w, pid }; } };
+
+  // ---------- Events ----------
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-action]'); if (!el) return;
+    const a = el.dataset.action, id = el.dataset.id;
+    switch (a) {
+      case 'tab': tab = el.dataset.tab; viewing = null; break;
+      case 'open-person': viewing = id; seg = 'wishes'; break;
+      case 'seg': seg = el.dataset.seg; break;
+      case 'rec-add': {
+        const r = CATALOGUE.find(c => c.id === el.dataset.rid), p = me();
+        const w = { id: uid(), type: r.type === 'experience' ? 'experience' : 'idea', title: r.title, band: r.band, fromRec: r.id };
+        if (r.notes) w.notes = r.notes;
+        // A giver may already have reserved this idea: carry it over silently so the surprise holds
+        if (p.recRes && p.recRes[r.id]) { w.res = p.recRes[r.id]; delete p.recRes[r.id]; }
+        p.wishes.unshift(w); toast('Added to your wishes'); break;
+      }
+      case 'rec-dismiss': me().dismissed = (me().dismissed || []).concat(el.dataset.rid); toast('Hidden from you and your family'); break;
+      case 'rec-undismiss': me().dismissed = []; break;
+      case 'rec-res': {
+        const p = P(el.dataset.pid); p.recRes = p.recRes || {};
+        if (el.dataset.status) p.recRes[el.dataset.rid] = { by: state.viewer, status: el.dataset.status };
+        else delete p.recRes[el.dataset.rid];
+        if (el.dataset.status === 'reserved') toast('Reserved — hidden from ' + p.name);
+        break;
+      }
+      case 'toggle-social': {
+        const p = me(), src = el.dataset.src; p.social = p.social || [];
+        p.social = p.social.includes(src) ? p.social.filter(s => s !== src) : p.social.concat(src);
+        toast(p.social.includes(src) ? `${src} connected (pretend)` : `${src} disconnected`); break;
+      }
+      case 'toggle-share-recs': me().shareRecs = el.checked; break;
+      case 'back': viewing = null; break;
+      case 'open-add': addType = 'idea'; return openAdd();
+      case 'add-type': addType = el.dataset.type; return openAdd();
+      case 'edit-about': return openAbout();
+      case 'edit-pot': return openPot();
+      case 'toggle-pot': me().pot.open = !me().pot.open; toast(me().pot.open ? 'Pot reopened' : 'Pot paused — givers no longer see it'); break;
+      case 'close-pot': if (!confirm('Close your pot? Pledges so far will be cleared.')) return; me().pot = null; break;
+      case 'unpledge': { const pot = P(id).pot; pot.pledges = pot.pledges.filter(x => x.by !== state.viewer); break; }
+      case 'close': return dlg.close();
+      case 'love': { const w = me().wishes.find(w => w.id === id); w.loved = !w.loved; break; }
+      case 'del-wish': me().wishes = me().wishes.filter(w => w.id !== id); toast('Removed'); break;
+      case 'del-chip': me()[el.dataset.list].splice(+el.dataset.i, 1); break;
+      case 'reserve': findWish(id).w.res = { by: state.viewer, status: 'reserved' }; toast('Reserved — hidden from ' + P(viewing).name); break;
+      case 'bought': findWish(id).w.res = { by: state.viewer, status: 'bought' }; toast('Marked as bought'); break;
+      case 'unreserve': delete findWish(id).w.res; break;
+      case 'reset': if (!confirm('Reset the demo family and all changes?')) return; state = seed(); tab = 'me'; viewing = null; break;
+      default: return;
+    }
+    save(); render();
+  });
+
+  document.addEventListener('submit', e => {
+    const form = e.target, kind = form.dataset.form; if (!kind) return;
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form));
+    if (kind === 'chip') {
+      const v = (d.v || '').trim(); if (!v) return;
+      me()[form.dataset.list].push(v);
+    } else if (kind === 'add') {
+      const title = (d.title || '').trim(); if (!title) return;
+      const w = { id: uid(), type: addType, title };
+      for (const k of ['notes', 'band', 'url', 'price', 'location', 'dates']) if (d[k] && d[k].trim()) w[k] = d[k].trim();
+      me().wishes.unshift(w); dlg.close(); toast('Saved to your profile');
+    } else if (kind === 'pot') {
+      const target = Math.round(Number(d.target)); const purpose = (d.purpose || '').trim();
+      if (!purpose || !(target > 0)) return;
+      const p = me();
+      p.pot = { open: true, pledges: [], ...(p.pot || {}), purpose, target, showTarget: !!d.showTarget };
+      dlg.close(); toast('Pot saved');
+    } else if (kind === 'pledge') {
+      const amount = Math.round(Number(d.amount)); if (!(amount > 0)) return;
+      const pot = P(form.dataset.id).pot;
+      pot.pledges = pot.pledges.filter(x => x.by !== state.viewer).concat({ by: state.viewer, amount });
+      toast(`Pledged ${money(amount)} — pay ${P(form.dataset.id).name} directly`);
+    } else if (kind === 'about') {
+      Object.assign(me().about, d); dlg.close();
+    }
+    save(); render();
+  });
+
+  $('viewAs').addEventListener('change', e => {
+    state.viewer = e.target.value; viewing = null; tab = 'me'; save(); render();
+    toast('Now viewing as ' + me().name);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
