@@ -134,6 +134,10 @@ label.check input { margin-top: 3px; }
 .picks { list-style: none; padding: 0; margin-top: 8px; margin-bottom: 0; font-size: 15px; }
 .picks li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
 .budget-line { display: flex; align-items: center; gap: 4px; font-size: 14px; }
+.notes { list-style: none; padding: 0; margin: 0 0 10px; }
+.notes li { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.notes li:first-child { border-top: 0; padding-top: 0; }
+.mic.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .privacy { font-size: 13px; color: var(--ok); background: var(--ok-soft); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
 </style>
 </head>
@@ -155,7 +159,7 @@ label.check input { margin-top: 3px; }
 
 <script>
 (() => {
-  const KEY = 'giftprofile.v4';
+  const KEY = 'giftprofile.v5';
   const DAY = 864e5;
   const pad = n => String(n).padStart(2, '0');
   const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
@@ -170,6 +174,8 @@ label.check input { margin-top: 3px; }
       order: ['olly', 'mum', 'dad', 'sam'],
       // Each buyer's private budget per person, keyed 'buyer:person'
       budgets: { 'olly:mum': 60, 'olly:dad': 80 },
+      // Each buyer's private notepad per person, keyed 'buyer:person'
+      notes: { 'olly:mum': [{ id: uid(), text: 'Mentioned her secateurs are blunt', at: Date.now() - 5 * DAY, voice: true }] },
       people: {
         olly: {
           name: 'Olly', color: '#b4462f', birthday: mmdd(150),
@@ -279,6 +285,52 @@ label.check input { margin-top: 3px; }
   const overBudget = (x, pid) => { const b = budgetFor(pid), pr = priceOf(x); return b != null && pr != null && pr > b; };
   const byBudget = pid => (a, b) => (overBudget(a, pid) ? 1 : 0) - (overBudget(b, pid) ? 1 : 0);
   const overTag = (x, pid) => overBudget(x, pid) ? `<span class="status taken" style="font-size:12px;padding:2px 8px">Over your budget</span>` : '';
+  // ---------- Buyer's private notepad, with voice input ----------
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  const notesFor = pid => (state.notes || {})[`${state.viewer}:${pid}`] || [];
+  const fmtShort = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+  function notepad(pid) {
+    const p = P(pid), list = notesFor(pid);
+    return `<section>
+      <h2>Notepad</h2>
+      <div class="card">
+        ${list.length
+          ? `<ul class="notes">${list.map(n => `<li><div><div>${esc(n.text)}</div><div class="muted" style="font-size:12px">${n.voice ? '🎤 Spoken · ' : ''}${fmtShort(n.at)}</div></div>
+              <button class="btn ghost small" data-action="del-note" data-pid="${pid}" data-nid="${n.id}" aria-label="Remove this note">Remove</button></li>`).join('')}</ul>`
+          : `<p class="muted" style="margin:0 0 8px">Say or jot down anything that could make a good gift for ${esc(p.name)}: things they mention, places they love, hints they drop.</p>`}
+        <form data-form="note" data-id="${pid}">
+          <textarea name="text" id="note-text" placeholder="e.g. Said her secateurs are blunt" aria-label="Note about ${esc(p.name)}"></textarea>
+          <div class="wish-actions">
+            <button type="button" class="btn small mic" id="mic" data-action="mic" aria-pressed="false" ${SpeechRec ? '' : 'disabled'}>🎤 Speak</button>
+            <button class="btn small primary">Save</button>
+            <span class="muted" id="mic-status" aria-live="polite" style="font-size:13px">${SpeechRec ? '' : 'Voice input isn’t supported in this browser. Type instead.'}</span>
+          </div>
+        </form>
+        <p class="hint">Only you see your notepad. ${esc(p.name)} and other givers never do.</p>
+      </div></section>`;
+  }
+
+  function toggleMic(btn) {
+    if (rec) { rec.stop(); return; }
+    const ta = $('note-text'), status = $('mic-status');
+    const base = ta.value.trim() ? ta.value.trim() + ' ' : '';
+    rec = new SpeechRec();
+    rec.lang = 'en-GB'; rec.interimResults = true; rec.continuous = true;
+    rec.onresult = e => { let said = ''; for (let i = 0; i < e.results.length; i++) said += e.results[i][0].transcript; ta.value = base + said; ta.dataset.voice = '1'; };
+    rec.onerror = e => {
+      status.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Microphone access is blocked. Type instead.'
+        : e.error === 'no-speech' ? 'Didn’t catch that. Try again.' : 'Voice input stopped. Type instead.';
+    };
+    rec.onend = () => {
+      rec = null; btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); btn.textContent = '🎤 Speak';
+      if (status.textContent.startsWith('Listening')) status.textContent = ta.value.trim() ? 'Check it, then save.' : '';
+    };
+    try { rec.start(); } catch { rec = null; status.textContent = 'Couldn’t start voice input. Type instead.'; return; }
+    btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); btn.textContent = '■ Stop'; status.textContent = 'Listening… tap Stop when done';
+  }
+
   function budgetLine(pid) {
     const b = budgetFor(pid);
     return `<div class="budget-line">${b != null
@@ -381,6 +433,7 @@ label.check input { margin-top: 3px; }
 
   // ---------- Rendering ----------
   function render() {
+    if (rec) { rec.abort(); rec = null; }
     const sel = $('viewAs');
     sel.innerHTML = state.order.map(id => `<option value="${id}" ${id === state.viewer ? 'selected' : ''}>${esc(P(id).name)}</option>`).join('');
 
@@ -623,6 +676,7 @@ label.check input { margin-top: 3px; }
             <div class="countdown"><strong>${n}</strong>days</div>
           </button>
           <div class="buy-status"><span class="status ${st.cls}">${st.text}</span>${budgetLine(id)}</div>
+          ${notesFor(id).length ? `<p class="hint">📝 Notepad${notesFor(id).length > 1 ? ` (${notesFor(id).length})` : ''}: “${esc(notesFor(id).at(-1).text)}”</p>` : ''}
           ${st.cls === 'mine' ? '' : picks.length ? `<ul class="picks">${picks.map(({ x, kind }) => `<li>
               <span>${kind === 'wish' && x.loved ? '❤️ ' : ''}${esc(x.title)}</span>
               <span class="muted">${kind === 'rec' ? '✨ idea · ' : ''}${esc(x.price || x.band || 'no price')}</span></li>`).join('')}</ul>
@@ -658,6 +712,7 @@ label.check input { margin-top: 3px; }
         <div class="muted">${occ.label} ${fmtDate(occ.date)} · ${daysLabel(daysUntil(occ.date))}</div>
         ${budgetLine(id)}</div>
       </section>
+      ${notepad(id)}
       <div class="seg page-seg" role="group" aria-label="Show wishes or recommendations">
         <button data-action="seg" data-seg="wishes" aria-pressed="${seg === 'wishes'}">Wishes</button>
         <button data-action="seg" data-seg="recs" aria-pressed="${seg === 'recs'}">Recommended</button>
@@ -802,6 +857,8 @@ label.check input { margin-top: 3px; }
       case 'edit-guide': return openGuide();
       case 'reset-guide': delete me().guide; dlg.close(); break;
       case 'edit-budget': return openBudget(id);
+      case 'mic': return toggleMic(el);
+      case 'del-note': { const k = `${state.viewer}:${el.dataset.pid}`; state.notes[k] = state.notes[k].filter(n => n.id !== el.dataset.nid); break; }
       case 'clear-budget': delete state.budgets[`${state.viewer}:${id}`]; dlg.close(); break;
       case 'close': return dlg.close();
       case 'love': { const w = me().wishes.find(w => w.id === id); w.loved = !w.loved; break; }
@@ -831,6 +888,13 @@ label.check input { margin-top: 3px; }
     } else if (kind === 'guide') {
       const amount = Math.round(Number(d.amount)); if (!(amount > 0)) return;
       me().guide = amount; dlg.close(); toast('Guide saved — only you see it');
+    } else if (kind === 'note') {
+      const text = (d.text || '').trim(); if (!text) return;
+      if (rec) { rec.abort(); rec = null; }
+      const k = `${state.viewer}:${form.dataset.id}`;
+      state.notes = state.notes || {};
+      state.notes[k] = (state.notes[k] || []).concat({ id: uid(), text, at: Date.now(), voice: form.text.dataset.voice === '1' });
+      toast('Saved to your notepad');
     } else if (kind === 'budget') {
       const amount = Math.round(Number(d.amount)); if (!(amount > 0)) return;
       state.budgets = state.budgets || {};
