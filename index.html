@@ -10,7 +10,7 @@
 <style>
 :root {
   --page: #eef0f4; --bg: #fafafb; --surface: #ffffff; --surface-2: #f2f3f6; --ink: #16161a; --ink-2: #7c7e88;
-  --line: #eceef2; --accent: #16161a; --accent-ink: #ffffff; --accent-soft: #f0f1f4;
+  --line: #eceef2; --accent: #6226d4; --accent-ink: #ffffff; --accent-soft: #f1e9fd; --accent-text: #5320b8;
   --ok: #24744a; --ok-soft: #e4f3ea; --warn: #7a5a14; --warn-soft: #f7f1e3;
   --shadow: 0 2px 6px rgba(22,22,40,.04), 0 12px 32px rgba(22,22,40,.08);
   --shadow-lg: 0 4px 10px rgba(22,22,40,.06), 0 24px 48px rgba(22,22,40,.14);
@@ -19,7 +19,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --page: #0b0b0d; --bg: #111214; --surface: #1b1c20; --surface-2: #24252a; --ink: #f4f4f6; --ink-2: #9a9ca5;
-    --line: #2c2d33; --accent: #f4f4f6; --accent-ink: #111214; --accent-soft: #2a2b31;
+    --line: #2c2d33; --accent: #9a6cf2; --accent-ink: #14082b; --accent-soft: #2c2142; --accent-text: #bd9cff;
     --ok: #8fd19e; --ok-soft: #1c3124; --warn: #e9c66f; --warn-soft: #2e2715;
     --shadow: 0 2px 6px rgba(0,0,0,.3), 0 12px 32px rgba(0,0,0,.35);
     --shadow-lg: 0 4px 10px rgba(0,0,0,.35), 0 24px 48px rgba(0,0,0,.45);
@@ -27,7 +27,7 @@
 }
 :root[data-theme="dark"] {
   --page: #0b0b0d; --bg: #111214; --surface: #1b1c20; --surface-2: #24252a; --ink: #f4f4f6; --ink-2: #9a9ca5;
-  --line: #2c2d33; --accent: #f4f4f6; --accent-ink: #111214; --accent-soft: #2a2b31;
+  --line: #2c2d33; --accent: #9a6cf2; --accent-ink: #14082b; --accent-soft: #2c2142; --accent-text: #bd9cff;
   --ok: #8fd19e; --ok-soft: #1c3124; --warn: #e9c66f; --warn-soft: #2e2715;
   --shadow: 0 2px 6px rgba(0,0,0,.3), 0 12px 32px rgba(0,0,0,.35);
   --shadow-lg: 0 4px 10px rgba(0,0,0,.35), 0 24px 48px rgba(0,0,0,.45);
@@ -40,7 +40,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 button, input, select, textarea { font: inherit; color: inherit; }
-a { color: var(--ink); font-weight: 600; }
+a { color: var(--accent-text); font-weight: 600; }
 .app { max-width: 440px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
 @media (min-width: 520px) {
   body { padding: 28px 0; }
@@ -64,13 +64,39 @@ header.top .greet .sub { font-size: 30px; font-weight: 800; letter-spacing: -.02
 .bell .badge-dot { position: absolute; top: -5px; right: -5px; margin: 0; }
 .back { border: 1.5px solid var(--line); background: var(--surface); border-radius: 14px; width: 44px; height: 44px; font-size: 24px; line-height: 1; cursor: pointer; color: var(--ink); flex: none; display: grid; place-items: center; }
 
+.ic { vertical-align: -0.15em; flex: none; }
+button .ic, .seg .ic { vertical-align: -3px; }
+.heart { color: #e5484d; display: inline-flex; }
+.heart.off { color: var(--ink-2); }
+.app-ico .ic, .mic-big .ic, .avatar .ic { vertical-align: 0; }
+.np-private { font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+.np-row { display: flex; gap: 8px; align-items: flex-start; }
+.np-row .note-text { min-height: 44px; height: 44px; resize: none; transition: height .15s; }
+.np-form:focus-within .note-text, .note-text:not(:placeholder-shown) { height: 88px; }
+.mic-icon { width: 44px; height: 44px; flex: none; border: 0; border-radius: 14px; background: var(--surface-2); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.mic-icon:disabled { opacity: .4; cursor: default; }
+.np-actions { display: none; gap: 8px; align-items: center; margin-top: 10px; }
+.np-form:focus-within .np-actions, .np-form:has(.note-text:not(:placeholder-shown)) .np-actions, .np-form:has(.mic.on) .np-actions, .np-form:has(.mic-status:not(:empty)) .np-actions { display: flex; }
+.notes:not(:empty) + .np-form { margin-top: 4px; }
+.chip.matter { flex-direction: column; align-items: flex-start; gap: 2px; background: var(--accent-soft); padding: 8px 12px; position: relative; }
+.chip.matter .m-text { color: var(--accent-text); font-weight: 600; }
+.chip.matter .m-src { font-size: 11.5px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 4px; }
+.chip.matter:has(button) { padding-right: 30px; }
+.chip.matter button { position: absolute; top: 6px; right: 6px; color: var(--ink-2); display: grid; place-items: center; }
+.matter-add { margin-top: 12px; }
+.spotted { margin: 12px 0 0; padding: 12px 14px; }
+.sp-head { font-size: 13px; font-weight: 700; color: var(--accent-text); display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.sp-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.sp-row:nth-child(2) { border-top: 0; }
+.sp-row .grow { flex: 1; min-width: 0; }
+.sp-row .m-src, .chip.matter .m-src { font-size: 11.5px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 4px; }
 main { flex: 1; padding: 0 20px 110px; overflow-y: auto; }
 
 /* Bottom bar */
 nav.tabs { position: sticky; bottom: 0; display: flex; background: var(--surface); box-shadow: 0 -8px 24px rgba(22,22,40,.06); border-radius: 24px 24px 0 0; padding: 0 6px; }
 nav.tabs button { flex: 1; min-width: 0; border: 0; background: none; padding: 10px 2px 16px; font-size: 11.5px; color: var(--ink-2); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
 nav.tabs button .ico { position: relative; display: grid; place-items: center; height: 24px; }
-nav.tabs button[aria-current="page"] { color: var(--ink); font-weight: 700; }
+nav.tabs button[aria-current="page"] { color: var(--accent-text); font-weight: 700; }
 nav.tabs button[aria-current="page"] svg { stroke-width: 2.4; }
 nav.tabs .badge-dot { position: absolute; top: -4px; right: -14px; margin: 0; }
 nav.tabs .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -94,7 +120,7 @@ h2 button { font-size: 14px; }
 .kv dd { margin: 0; font-weight: 500; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 12px; padding: 7px 12px; font-size: 14px; font-weight: 500; background: var(--surface-2); border: 0; }
-.chip.theme { background: var(--surface); box-shadow: var(--shadow); }
+.chip.theme { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
 .chip.dont { background: var(--surface-2); }
 .chip button { border: 0; background: none; cursor: pointer; padding: 0 0 0 2px; color: var(--ink-2); font-size: 16px; line-height: 1; }
 .inline-add { display: flex; gap: 8px; margin-top: 10px; }
@@ -102,11 +128,11 @@ h2 button { font-size: 14px; }
 input[type=text], input[type=url], input[type=number], input:not([type]), select.field, textarea {
   width: 100%; border: 1.5px solid var(--line); border-radius: 14px; padding: 11px 14px; background: var(--surface);
 }
-input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 textarea { min-height: 72px; resize: vertical; }
 .btn { border: 0; background: var(--surface); box-shadow: var(--shadow); border-radius: 14px; padding: 10px 16px; cursor: pointer; font-size: 14px; font-weight: 700; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
-.btn.ghost { box-shadow: none; background: none; color: var(--ink); padding: 4px 6px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+.btn.ghost { box-shadow: none; background: none; color: var(--accent-text); padding: 4px 6px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
 .btn.small { padding: 7px 12px; font-size: 13px; border-radius: 12px; }
 .btn:disabled { opacity: .5; cursor: default; }
 .wish-head { display: flex; gap: 10px; align-items: flex-start; }
@@ -237,7 +263,7 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
 
 <script>
 (() => {
-  const KEY = 'giftprofile.v8';
+  const KEY = 'giftprofile.v10';
   const DAY = 864e5;
   const pad = n => String(n).padStart(2, '0');
   const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
@@ -255,6 +281,14 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
       // Each person's reminder settings
       settings: {},
       // Each buyer's private notepad per person, keyed 'buyer:person'
+      // What givers have picked up about someone, with where it came from. Shared between givers, never shown to that person.
+      insights: {
+        mum: [{ id: uid(), text: 'Wants to try wild swimming', source: 'Calls', by: 'dad', at: Date.now() - 9 * DAY }],
+        dad: [{ id: uid(), text: 'Into birdwatching lately', source: 'Instagram', by: 'sam', at: Date.now() - 3 * DAY }]
+      },
+      // Apps each giver has connected for picking up gift hints (mock), and hints they've added or dismissed
+      apps: {},
+      spotDone: {},
       notes: { 'olly:mum': [{ id: uid(), text: 'Mentioned her secateurs are blunt', at: Date.now() - 5 * DAY, voice: true }] },
       people: {
         olly: {
@@ -373,6 +407,31 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
   const overTag = (x, pid) => overBudget(x, pid) ? `<span class="status taken" style="font-size:12px;padding:2px 8px">Over your budget</span>` : '';
   // ---------- Buyer's private notepad, with voice input ----------
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // When published on claude.ai, the platform's dictation capability holds the microphone (preferred);
+  // otherwise fall back to the browser's own speech recognition, and failing that, typing.
+  let dict = null, dictTarget = null;
+  const canSpeak = () => !!(dict || SpeechRec);
+  try {
+    if (window.claude && window.claude.use) window.claude.use('dictation').then(d => {
+      if (!d) return;
+      dict = d;
+      d.onPartial(({ text }) => { if (dictTarget) dictTarget.ta.value = dictTarget.done + (text ? (dictTarget.done ? ' ' : '') + text : ''); });
+      d.onFinal(({ text }) => { if (!dictTarget) return; dictTarget.done = (dictTarget.done + text).replace(/^\s+/, ''); dictTarget.ta.value = dictTarget.done; dictTarget.ta.dataset.voice = '1'; });
+      d.onState(({ state, reason }) => {
+        if (!dictTarget) return;
+        const { btn, status, ta } = dictTarget, on = state !== 'idle';
+        btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on));
+        btn.innerHTML = btn.classList.contains('mic-big') ? icon(on ? 'stop' : 'mic', on ? 28 : 32) : btn.classList.contains('mic-icon') ? icon(on ? 'stop' : 'mic', on ? 16 : 18) : icon(on ? 'stop' : 'mic', 16) + (on ? ' Stop' : ' Speak');
+        if (on) status.textContent = 'Listening… tap Stop when done';
+        else status.textContent = reason === 'not_granted' ? 'Microphone access is off. Type instead.'
+          : reason === 'unavailable' ? 'Voice input isn’t available here. Type instead.'
+          : reason === 'rate_limited' ? 'Busy right now. Try again in a moment.'
+          : reason === 'upstream_error' ? 'Voice input stopped. Type instead.'
+          : ta.value.trim() ? 'Check it, then save.' : '';
+      });
+      render();
+    }).catch(() => {});
+  } catch {}
   let rec = null;
   const notesFor = pid => (state.notes || {})[`${state.viewer}:${pid}`] || [];
   const fmtShort = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -380,25 +439,30 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
   function notepad(pid) {
     const p = P(pid), list = notesFor(pid);
     return `<section>
-      <h2>Notepad</h2>
+      <h2>Notepad <span class="muted np-private">${icon('lock', 12)} Only you see this</span></h2>
       <div class="card">
         ${list.length
-          ? `<ul class="notes">${list.map(n => `<li><div><div>${esc(n.text)}</div><div class="muted" style="font-size:12px">${n.voice ? '🎤 Spoken · ' : ''}${fmtShort(n.at)}</div></div>
+          ? `<ul class="notes">${list.map(n => `<li><div><div>${esc(n.text)}</div><div class="muted" style="font-size:12px">${n.voice ? icon('mic', 12) + ' Spoken · ' : ''}${fmtShort(n.at)}</div></div>
               <button class="btn ghost small" data-action="del-note" data-pid="${pid}" data-nid="${n.id}" aria-label="Remove this note">Remove</button></li>`).join('')}</ul>`
-          : `<p class="muted" style="margin:0 0 8px">Say or jot down anything that could make a good gift for ${esc(p.name)}: things they mention, places they love, hints they drop.</p>`}
-        <form data-form="note" data-id="${pid}">
-          <textarea name="text" class="note-text" placeholder="e.g. Said her secateurs are blunt" aria-label="Note about ${esc(p.name)}"></textarea>
-          <div class="wish-actions">
-            <button type="button" class="btn small mic" data-action="mic" aria-pressed="false" ${SpeechRec ? '' : 'disabled'}>🎤 Speak</button>
-            <button class="btn small primary">Save</button>
-            <span class="muted mic-status" aria-live="polite" style="font-size:13px">${SpeechRec ? '' : 'Voice input isn’t supported in this browser. Type instead.'}</span>
+          : ''}
+        <form data-form="note" data-id="${pid}" class="np-form">
+          <div class="np-row">
+            <textarea name="text" class="note-text" rows="1" placeholder="${list.length ? 'Add a note…' : `Jot down a gift idea for ${esc(p.name)}…`}" aria-label="Note about ${esc(p.name)}"></textarea>
+            <button type="button" class="mic mic-icon" data-action="mic" aria-pressed="false" aria-label="Speak a note" ${canSpeak() ? '' : 'disabled title="Voice input isn’t supported in this browser"'}>${icon('mic', 18)}</button>
           </div>
+          <div class="np-actions"><button class="btn small primary">Save</button><span class="muted mic-status" aria-live="polite" style="font-size:13px"></span></div>
         </form>
-        <p class="hint">Only you see your notepad. ${esc(p.name)} and other givers never do.</p>
       </div></section>`;
   }
 
   function toggleMic(btn) {
+    if (dict) {
+      if (dict.active()) { dict.stop().catch(() => {}); return; }
+      const box = btn.closest('form'), ta = box.querySelector('.note-text');
+      dictTarget = { btn, ta, status: box.querySelector('.mic-status'), done: ta.value.trim() };
+      dict.start().catch(e => { if (dictTarget) dictTarget.status.textContent = e.code === 'not_granted' ? 'Microphone access is off. Type instead.' : e.code === 'dismissed' ? 'Tap the mic again when you’re ready.' : e.code === 'stopped' ? '' : 'Voice input isn’t available here. Type instead.'; });
+      return;
+    }
     if (rec) { rec.stop(); return; }
     const box = btn.closest('form'), ta = box.querySelector('.note-text'), status = box.querySelector('.mic-status');
     const base = ta.value.trim() ? ta.value.trim() + ' ' : '';
@@ -410,11 +474,11 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
         : e.error === 'no-speech' ? 'Didn’t catch that. Try again.' : 'Voice input stopped. Type instead.';
     };
     rec.onend = () => {
-      rec = null; btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); btn.textContent = btn.dataset.startLabel || '🎤 Speak';
+      rec = null; btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); btn.innerHTML = btn.classList.contains('mic-big') ? icon('mic', 32) : btn.classList.contains('mic-icon') ? icon('mic', 18) : icon('mic', 16) + ' Speak';
       if (status.textContent.startsWith('Listening')) status.textContent = ta.value.trim() ? 'Check it, then save.' : '';
     };
     try { rec.start(); } catch { rec = null; status.textContent = 'Couldn’t start voice input. Type instead.'; return; }
-    btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); btn.textContent = btn.dataset.stopLabel || '■ Stop'; status.textContent = 'Listening… tap Stop when done';
+    btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); btn.innerHTML = btn.classList.contains('mic-big') ? icon('stop', 28) : btn.classList.contains('mic-icon') ? icon('stop', 16) : icon('stop', 16) + ' Stop'; status.textContent = 'Listening… tap Stop when done';
   }
 
   function budgetLine(pid) {
@@ -490,6 +554,7 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
     (p.events || []).forEach(e => tagsIn(e).forEach(tag => out.push({ tag, label: 'Life event: ' + e })));
     tagsIn(`${p.about.treats} ${p.about.brands}`).forEach(tag => out.push({ tag, label: 'Likes ' + tagName(tag) }));
     (p.social || []).forEach(src => socialTags(id, src).forEach(tag => out.push({ tag, label: `${src}: ${tagName(tag)}` })));
+    if (id !== state.viewer) insightsFor(id).forEach(i => tagsIn(i.text).forEach(tag => out.push({ tag, label: `Heard (${i.source.toLowerCase()}): ${i.text}` })));
     return out;
   }
 
@@ -525,12 +590,34 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
     wish: '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/>',
     manage: '<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
     bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
-    back: '<path d="m15 18-6-6 6-6"/>'
+    back: '<path d="m15 18-6-6 6-6"/>',
+    heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+    calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+    lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    cake: '<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/>',
+    note: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+    pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+    tree: '<path d="m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z"/><path d="M12 22v-3"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    message: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+    people: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    person: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    camera: '<rect width="20" height="20" x="2" y="2" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
   };
-  const icon = (name, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+  const icon = (name, size = 22, filled = false) => `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+  const loveIcon = (size = 16) => `<span class="heart">${icon('heart', size, true)}</span>`;
 
   function render() {
     if (rec) { rec.abort(); rec = null; }
+    if (dict && dict.active()) dict.stop().catch(() => {});
     const sel = $('viewAs');
     sel.innerHTML = state.order.map(id => `<option value="${id}" ${id === state.viewer ? 'selected' : ''}>${esc(P(id).name)}</option>`).join('');
 
@@ -591,9 +678,9 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
     const bits = [];
     if (w.type === 'idea' && w.band) bits.push(esc(w.band));
     if (w.price) bits.push(esc(w.price));
-    if (w.location) bits.push('📍 ' + esc(w.location));
-    if (w.dates) bits.push('🗓 ' + esc(w.dates));
-    if (w.voice) bits.push('🎤 Voice note');
+    if (w.location) bits.push(icon('pin', 13) + ' ' + esc(w.location));
+    if (w.dates) bits.push(icon('calendar', 13) + ' ' + esc(w.dates));
+    if (w.voice) bits.push(icon('mic', 13) + ' Voice note');
     let html = '';
     if (w.notes) html += `<div class="wish-meta">${esc(w.notes)}</div>`;
     if (bits.length) html += `<div class="wish-meta">${bits.join(' · ')}</div>`;
@@ -621,13 +708,13 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
         ${p.wishes.length ? p.wishes.map(w => `
           <div class="card">
             <div class="wish-head">
-              <button class="love" data-action="love" data-id="${w.id}" aria-label="${w.loved ? 'Unmark' : 'Mark'} as would really love" title="Would really love">${w.loved ? '❤️' : '🤍'}</button>
+              <button class="love" data-action="love" data-id="${w.id}" aria-label="${w.loved ? 'Unmark' : 'Mark'} as would really love" title="Would really love">${w.loved ? loveIcon(20) : `<span class="heart off">${icon('heart', 20)}</span>`}</button>
               <div class="title">${esc(w.title)}</div><span class="type">${TYPE[w.type]}</span>
             </div>
             ${wishMeta(w)}
             <div class="wish-actions"><button class="btn ghost small" data-action="del-wish" data-id="${w.id}">Remove</button></div>
           </div>`).join('') : `<div class="card empty">Nothing yet. Add the next thing you think of — a rough idea is fine.</div>`}
-        <p class="privacy">🔒 You'll never see what your family has reserved for you, so surprises are kept.</p>
+        <p class="privacy">${icon('lock', 14)} You'll never see what your family has reserved for you, so surprises are kept.</p>
       </section>
 
       <section>
@@ -664,7 +751,7 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
         <div class="bar" role="progressbar" aria-valuenow="${used}" aria-valuemin="0" aria-valuemax="100" aria-label="Your wishes against your guide"><span style="width:${used}%"></span></div>
         <div>${left >= 0
           ? `Your wishes come to about ${money(total)}, so there's room for about ${money(left)} more.`
-          : `Your wishes come to about ${money(total)}, ${money(-left)} more than usual. That's fine: mark your favourites ❤️ so givers know what matters most.`}</div>
+          : `Your wishes come to about ${money(total)}, ${money(-left)} more than usual. That's fine: mark your favourites with a heart so givers know what matters most.`}</div>
         ${unpriced ? `<div class="muted">${unpriced} wish${unpriced > 1 ? 'es have' : ' has'} no price yet.</div>` : ''}
         <p class="hint">Just a guide for you when deciding what to ask for. Your family never sees it, and they're free to spend more.</p>
       </div></section>`;
@@ -705,7 +792,7 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
       const b = (st, label, cls = 'btn small') => `<button class="${cls}" data-action="rec-res" data-pid="${id}" data-rid="${r.id}" data-status="${st}">${label}</button>`;
       if (!res) actions = b('reserved', 'Reserve', 'btn small primary') + b('bought', 'Mark bought');
       else if (res.by === state.viewer) actions = res.status === 'bought'
-        ? `<span class="status mine">✓ You bought this</span>${b('', 'Undo', 'btn ghost small')}`
+        ? `<span class="status mine">${icon('check', 13)} You bought this</span>${b('', 'Undo', 'btn ghost small')}`
         : `<span class="status mine">Reserved by you</span>${b('bought', 'Mark bought')}${b('', 'Release', 'btn ghost small')}`;
       else actions = `<span class="status taken">${res.status === 'bought' ? 'Bought' : 'Reserved'} by ${esc(P(res.by).name)}</span>`;
     }
@@ -764,12 +851,70 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
       </section>`;
   }
 
+  // Apps a giver can connect to pick up gift hints. Prototype only: nothing is really connected.
+  const HINT_APPS = [
+    { key: 'Messages', label: 'Message', ic: 'message' }, { key: 'Calls', label: 'Call', ic: 'phone' },
+    { key: 'WhatsApp', label: 'WhatsApp', ic: 'message' }, { key: 'Instagram', label: 'Instagram', ic: 'camera' },
+    { key: 'Email', label: 'Email', ic: 'mail' }
+  ];
+  const DEFAULT_APPS = ['Messages', 'Calls', 'Instagram'];
+  const myApps = () => (state.apps || {})[state.viewer] || DEFAULT_APPS;
+  const appInfo = key => HINT_APPS.find(a => a.key === key);
+  const SOURCE = src => appInfo(src) ? { label: appInfo(src).label, ic: appInfo(src).ic }
+    : src === 'Voice note' ? { label: 'Voice note', ic: 'mic' } : { label: 'Typed', ic: 'pencil' };
+  const SPOTTED = {
+    mum: [{ id: 's1', app: 'Messages', text: 'Says her secateurs are useless' }, { id: 's2', app: 'Calls', text: 'Would love a weekend away in the Cotswolds' }, { id: 's3', app: 'Email', text: 'Signed up for a watercolour taster' }],
+    dad: [{ id: 's4', app: 'WhatsApp', text: 'Keeps talking about walking the Cotswold Way' }, { id: 's5', app: 'Messages', text: 'His walking boots are letting in water' }, { id: 's6', app: 'Instagram', text: 'Liked several posts about test match cricket' }],
+    sam: [{ id: 's7', app: 'Instagram', text: 'Saving posts about houseplants for a dark flat' }, { id: 's8', app: 'Messages', text: 'Wants to get back into record collecting' }],
+    olly: [{ id: 's9', app: 'Messages', text: 'Training for a half marathon in April' }, { id: 's10', app: 'Calls', text: 'Wants to learn to cook Thai food' }]
+  };
+  const spotDone = () => new Set((state.spotDone || {})[state.viewer] || []);
+  const spottedFor = id => (SPOTTED[id] || []).filter(sp => myApps().includes(sp.app) && !spotDone().has(sp.id));
+  const insightsFor = id => (state.insights || {})[id] || [];
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+
+  function whatMatters(id) {
+    const p = P(id), spotted = spottedFor(id), apps = myApps();
+    const items = [
+      ...p.themes.map(t => ({ text: t, src: `From ${p.name}`, ic: 'person' })),
+      ...(p.social || []).flatMap(app => socialTags(id, app).map(tag => ({ text: cap(tagName(tag)), src: app, ic: app === 'Instagram' ? 'camera' : 'link' }))),
+      ...insightsFor(id).map(i => ({ text: i.text, src: `${SOURCE(i.source).label} · ${i.by === state.viewer ? 'you' : P(i.by).name}`, ic: SOURCE(i.source).ic, mine: i.by === state.viewer, iid: i.id }))
+    ];
+    return `<section>
+      <h2>What matters to ${esc(p.name)} right now</h2>
+      <div class="chips">${items.map(m => `<span class="chip matter">
+          <span class="m-text">${esc(m.text)}</span>
+          <span class="m-src">${icon(m.ic, 11)} ${esc(m.src)}</span>
+          ${m.mine ? `<button data-action="del-insight" data-pid="${id}" data-iid="${m.iid}" aria-label="Remove ${esc(m.text)}">${icon('x', 12)}</button>` : ''}
+        </span>`).join('') || `<span class="muted">Nothing yet.</span>`}</div>
+
+      <form class="np-form matter-add" data-form="insight" data-id="${id}">
+        <div class="np-row">
+          <textarea name="text" class="note-text" rows="1" placeholder="Add what matters to ${esc(p.name)}…" aria-label="Something that matters to ${esc(p.name)}"></textarea>
+          <button type="button" class="mic mic-icon" data-action="mic" aria-pressed="false" aria-label="Say it instead" ${canSpeak() ? '' : 'disabled title="Voice input isn’t supported in this browser"'}>${icon('mic', 18)}</button>
+        </div>
+        <div class="np-actions"><button class="btn small primary">Add</button><span class="muted mic-status" aria-live="polite" style="font-size:13px"></span></div>
+      </form>
+
+      ${spotted.length ? `<div class="card spotted">
+        <div class="sp-head">${icon('link', 14)} Spotted in your apps</div>
+        ${spotted.map(sp => `<div class="sp-row">
+          <div class="grow"><div>${esc(sp.text)}</div><div class="m-src">${icon(appInfo(sp.app).ic, 11)} ${esc(appInfo(sp.app).label)}</div></div>
+          <button class="btn small primary" data-action="spot-add" data-pid="${id}" data-sid="${sp.id}">Add</button>
+          <button class="btn ghost small" data-action="spot-skip" data-sid="${sp.id}" aria-label="Dismiss">${icon('x', 14)}</button>
+        </div>`).join('')}
+      </div>` : ''}
+      <p class="hint">${apps.length ? `Picking up hints from ${apps.join(', ')}.` : 'No apps connected for hints.'} <button class="btn ghost small" style="padding:0" data-action="tab" data-tab="manage">Manage</button><br>
+        What you add is shared with other givers, never with ${esc(p.name)}, and shapes the ideas below.</p>
+    </section>`;
+  }
+
   function recsTheirs(id) {
     const p = P(id);
     if (!p.shareRecs) return `<div class="card empty">${esc(p.name)} keeps their recommendations private. Their wishes are still open to you.</div>`;
     const list = [...recsFor(id).list].sort(byBudget(id));
     return `
-      ${p.themes.length ? `<section><h2>What matters to ${esc(p.name)} right now</h2><div class="chips">${p.themes.map(t => `<span class="chip theme">${esc(t)}</span>`).join('')}</div></section>` : ''}
+      ${whatMatters(id)}
       ${(p.events || []).length ? `<section><h2>Life events</h2><div class="chips">${p.events.map(t => `<span class="chip dont">${esc(t)}</span>`).join('')}</div></section>` : ''}
       <section><h2>Ideas for ${esc(p.name)}</h2>
         ${list.map(r => recCard(r, id)).join('') || '<div class="card empty">No recommendations yet.</div>'}
@@ -803,7 +948,7 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
               <div class="grow"><div class="name">${esc(P(id).name)}</div><div class="muted">Birthday ${fmtDate(nextDate(P(id).birthday))}</div></div></button>
             <div style="text-align:right;flex:none"><div class="muted" style="font-size:12px">Budget</div>
               <button class="btn ghost small" style="padding:0" data-action="edit-budget" data-id="${id}">${budgetFor(id) != null ? money(budgetFor(id)) : 'Set'}</button></div></div>`).join('')}
-          <div class="wish-actions"><button class="btn small" disabled>＋ Invite family</button><span class="muted" style="font-size:13px">Coming in the real app</span></div>
+          <div class="wish-actions"><button class="btn small" disabled>${icon('plus', 14)} Invite family</button><span class="muted" style="font-size:13px">Coming in the real app</span></div>
           <p class="hint">Budgets are private to you.</p>
         </div>
       </section>
@@ -827,6 +972,15 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
       </section>
 
       <section>
+        <h2>Gift hints from your apps</h2>
+        <div class="card">
+          ${HINT_APPS.map(a => `<label class="check set-row"><input type="checkbox" data-action="toggle-app" data-app="${a.key}" ${myApps().includes(a.key) ? 'checked' : ''}>
+            <span>${icon(a.ic, 15)} ${a.key}</span></label>`).join('')}
+          <p class="hint">Hints about the people you buy for show up on their profile for you to add or dismiss. Prototype: no apps are really connected. In the real app you approve every hint, and nothing is shared with brands.</p>
+        </div>
+      </section>
+
+      <section>
         <h2>Reminders</h2>
         <div class="card">
           ${sw('remind4', '4 weeks before', 'A nudge with their shortlist, so you can buy calmly')}
@@ -842,14 +996,14 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
     const loved = p.wishes.filter(w => w.loved).length, nRecs = recsFor(state.viewer).list.length;
     const next = rows[0], np = next && P(next.id), nst = next && myGiftsFor(next.id);
     $('header').innerHTML = `<div class="greet">
-      <h1 class="name-line">${avatar(state.viewer)}Hello ${esc(p.name)}! 👋</h1><p class="sub">Who are you gifting?</p></div>`;
+      <h1>Hello ${esc(p.name)}!</h1><p class="sub">Who are you gifting?</p></div>`;
     $('main').innerHTML = `
       ${next ? `<section>
         <h2>Next up</h2>
-        <div class="feature" style="background:linear-gradient(150deg, ${np.color}, #1d1d24)">
+        <div class="feature" style="background:linear-gradient(150deg, #8a4ff0 0%, #6226d4 45%, #2a0c6b 100%)">
           <div class="shade"></div>
           <div class="pill">${daysUntil(next.occ.date)} days</div>
-          <div class="where">🎂 ${next.occ.label} · ${fmtDate(next.occ.date)} · ${nst.text}</div>
+          <div class="where">${icon(next.occ.label === 'Christmas' ? 'tree' : 'cake', 14)} ${next.occ.label} · ${fmtDate(next.occ.date)} · ${nst.text}</div>
           <div class="name name-line">${avatar(next.id)}${esc(np.name)}</div>
           <button class="cta" data-action="open-person" data-id="${next.id}">${nst.cls === 'mine' ? 'See what you’ve got' : 'Find a gift'}</button>
         </div>
@@ -870,7 +1024,7 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
             <div class="muted">${mine.label === 'Birthday' ? 'Your birthday' : mine.label}, ${fmtDate(mine.date)}</div></div>
           <div class="countdown"><strong>${daysUntil(mine.date)}</strong>days</div>
         </button>
-        ${nRecs ? `<button class="person-row" data-action="my-recs"><div class="avatar sm" style="background:var(--accent);color:var(--accent-ink)" aria-hidden="true">✨</div>
+        ${nRecs ? `<button class="person-row" data-action="my-recs"><div class="avatar sm" style="background:var(--accent);color:var(--accent-ink)" aria-hidden="true">${icon('wish', 18)}</div>
           <div class="grow"><div class="name">${nRecs} ideas for you</div><div class="muted">Recommended from your goals and interests</div></div><span aria-hidden="true" style="font-size:22px">›</span></button>` : ''}
       </section>`;
   }
@@ -890,10 +1044,10 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
             <div class="countdown"><strong>${n}</strong>days</div>
           </button>
           <div class="buy-status"><span class="status ${st.cls}">${st.text}</span>${budgetLine(id)}</div>
-          ${notesFor(id).length ? `<p class="hint">📝 Notepad${notesFor(id).length > 1 ? ` (${notesFor(id).length})` : ''}: “${esc(notesFor(id).at(-1).text)}”</p>` : ''}
+          ${notesFor(id).length ? `<p class="hint">${icon('note', 13)} Notepad${notesFor(id).length > 1 ? ` (${notesFor(id).length})` : ''}: “${esc(notesFor(id).at(-1).text)}”</p>` : ''}
           ${st.cls === 'mine' ? '' : picks.length ? `<ul class="picks">${picks.map(({ x, kind }) => `<li>
-              <span>${kind === 'wish' && x.loved ? '❤️ ' : ''}${esc(x.title)}</span>
-              <span class="muted">${kind === 'rec' ? '✨ idea · ' : ''}${esc(x.price || x.band || 'no price')}</span></li>`).join('')}</ul>
+              <span>${kind === 'wish' && x.loved ? loveIcon(14) + ' ' : ''}${esc(x.title)}</span>
+              <span class="muted">${kind === 'rec' ? icon('wish', 12) + ' idea · ' : ''}${esc(x.price || x.band || 'no price')}</span></li>`).join('')}</ul>
             ${fit < total ? `<p class="hint">${total - fit} more over your budget.</p>` : ''}`
             : `<p class="hint">${total ? 'Nothing on their list fits your budget yet.' : 'Nothing on their list yet.'}</p>`}
           <div class="wish-actions"><button class="btn small" data-action="open-person" data-id="${id}">See all for ${esc(p.name)} →</button></div>
@@ -907,7 +1061,7 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
     if (!r) return `<button class="btn small primary" data-action="reserve" data-id="${w.id}">Reserve</button>
                     <button class="btn small" data-action="bought" data-id="${w.id}">Mark bought</button>`;
     if (r.by === state.viewer) {
-      if (r.status === 'bought') return `<span class="status mine">✓ You bought this</span><button class="btn ghost small" data-action="unreserve" data-id="${w.id}">Undo</button>`;
+      if (r.status === 'bought') return `<span class="status mine">${icon('check', 13)} You bought this</span><button class="btn ghost small" data-action="unreserve" data-id="${w.id}">Undo</button>`;
       return `<span class="status mine">Reserved by you</span>
               <button class="btn small" data-action="bought" data-id="${w.id}">Mark bought</button>
               <button class="btn ghost small" data-action="unreserve" data-id="${w.id}">Release</button>`;
@@ -927,7 +1081,7 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
         ['Your budget', `<button data-action="edit-budget" data-id="${id}">${budgetFor(id) != null ? money(budgetFor(id)) : 'Set'}</button>`],
         ['Status', myGiftsFor(id).text]
       ])}
-      ${notepad(id)}
+      ${notesFor(id).length ? notepad(id) : ''}
       <div class="seg page-seg" role="group" aria-label="Show wishes or recommendations">
         <button data-action="seg" data-seg="wishes" aria-pressed="${seg === 'wishes'}">Wishes</button>
         <button data-action="seg" data-seg="recs" aria-pressed="${seg === 'recs'}">Recommended</button>
@@ -938,7 +1092,7 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
         <h2>Wishes</h2>
         ${wishes.map(w => `
           <div class="card">
-            <div class="wish-head">${w.loved ? '<span title="Would really love" aria-label="Would really love">❤️</span>' : ''}
+            <div class="wish-head">${w.loved ? `<span title="Would really love" aria-label="Would really love">${loveIcon(18)}</span>` : ''}
               <div class="title">${esc(w.title)}</div><span class="type">${TYPE[w.type]}</span></div>
             ${wishMeta(w)}${overTag(w, id) ? `<div style="margin-top:6px">${overTag(w, id)}</div>` : ''}
             ${w.type === 'experience' ? '<div class="hint">Give it as a voucher or a booking.</div>' : ''}
@@ -947,8 +1101,9 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
         <p class="hint">Reservations are shared with other givers, never with ${esc(p.name)}.</p>
       </section>
       <section><h2>About ${esc(p.name)}</h2><div class="card">${aboutBlock(p)}</div></section>
-      <section><h2>Please don't</h2><div class="chips">${p.dont.map(t => `<span class="chip dont">🚫 ${esc(t)}</span>`).join('') || '<span class="muted">Nothing listed</span>'}</div></section>
-      </div>`;
+      <section><h2>Please don't</h2><div class="chips">${p.dont.map(t => `<span class="chip dont">${icon('ban', 14)} ${esc(t)}</span>`).join('') || '<span class="muted">Nothing listed</span>'}</div></section>
+      </div>
+      ${notesFor(id).length ? '' : notepad(id)}`;
   }
 
   function nudges() {
@@ -972,16 +1127,16 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
           const p = P(nu.id), top = [...p.wishes].sort((a, b) => (b.loved ? 1 : 0) - (a.loved ? 1 : 0)).filter(w => !w.res).slice(0, 3);
           const st = myGiftsFor(nu.id);
           return `<button class="notif" data-action="open-person" data-id="${nu.id}">
-            <div class="app-ico" aria-hidden="true">🎁</div>
+            <div class="app-ico" aria-hidden="true">${icon('gift', 20)}</div>
             <div style="flex:1;min-width:0"><div class="when">${nu.stage} reminder · ${fmtDate(nu.date)}</div>
               <div class="t">${esc(p.name)}'s birthday is ${daysLabel(nu.n)}</div>
               <div class="muted">${st.cls === 'mine' ? `You've ${st.text.toLowerCase()} something. ` : ''}${top.length ? 'Still free: ' + top.map(w => esc(w.title)).join(', ') : 'Everything on their list is taken.'}</div>
-              ${p.shareRecs && recsFor(nu.id).list.length ? `<div class="muted">✨ ${recsFor(nu.id).list.length} recommendations if you're stuck</div>` : ''}
+              ${p.shareRecs && recsFor(nu.id).list.length ? `<div class="muted">${icon('wish', 13)} ${recsFor(nu.id).list.length} recommendations if you're stuck</div>` : ''}
               ${p.themes.length ? `<div class="chips" style="margin-top:6px">${p.themes.map(t => `<span class="chip theme" style="font-size:12px">${esc(t)}</span>`).join('')}</div>` : ''}
             </div></button>`;
         }
         return `<div class="notif" style="cursor:default;display:block">
-          <div style="display:flex;gap:12px;align-items:center"><div class="app-ico" aria-hidden="true">🎄</div>
+          <div style="display:flex;gap:12px;align-items:center"><div class="app-ico" aria-hidden="true">${icon('tree', 20)}</div>
             <div><div class="when">${nu.stage} reminder · ${fmtDate(nu.date)}</div><div class="t">Christmas is ${daysLabel(nu.n)}</div></div></div>
           <div style="margin-top:8px">${others().map(id => { const st = myGiftsFor(id); return `<div class="xmas-row"><button class="btn ghost small" style="padding:0" data-action="open-person" data-id="${id}">${named(id)}</button><span class="status ${st.cls}">${st.text}</span></div>`; }).join('')}</div>
         </div>`;
@@ -1010,19 +1165,19 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
       ${['me', ...others()].map(id => `<button type="button" class="chip for-chip" data-action="add-for" data-for="${id}" aria-pressed="${addFor === id}">${miniFace(id === 'me' ? state.viewer : id)}${id === 'me' ? 'Me' : esc(P(id).name)}</button>`).join('')}
     </div>`;
     const modeRow = `<div class="seg" role="group" aria-label="Type or voice note">
-      <button type="button" data-action="add-mode" data-mode="type" aria-pressed="${addMode === 'type'}">✏️ Type</button>
-      <button type="button" data-action="add-mode" data-mode="voice" aria-pressed="${addMode === 'voice'}" ${SpeechRec ? '' : 'disabled title="Voice notes aren’t supported in this browser"'}>🎤 Voice note</button>
+      <button type="button" data-action="add-mode" data-mode="type" aria-pressed="${addMode === 'type'}">${icon('pencil', 16)} Type</button>
+      <button type="button" data-action="add-mode" data-mode="voice" aria-pressed="${addMode === 'voice'}" ${canSpeak() ? '' : 'disabled title="Voice notes aren’t supported in this browser"'}>${icon('mic', 16)} Voice note</button>
     </div>`;
     const who = addFor === 'me' ? null : P(addFor);
     const lead = who
       ? `<p class="muted" style="margin:0">A gift idea or thought about ${esc(who.name)}. It goes in your Notepad, which only you see.</p>`
       : '';
-    if (addMode === 'voice' && SpeechRec) {
+    if (addMode === 'voice' && canSpeak()) {
       dlg.innerHTML = `<form data-form="voice-add" method="dialog">
         <h3>Add</h3>
         ${forRow}${modeRow}${lead}
         <div class="voice-box">
-          <button type="button" class="mic mic-big" data-action="mic" aria-pressed="false" aria-label="Start or stop recording" data-start-label="🎤" data-stop-label="■">🎤</button>
+          <button type="button" class="mic mic-big" data-action="mic" aria-pressed="false" aria-label="Start or stop recording">${icon('mic', 32)}</button>
           <span class="muted mic-status" aria-live="polite">Tap the mic and say ${who ? 'your idea' : 'what you’d like'}</span>
         </div>
         <textarea name="text" class="note-text" placeholder="Your words appear here. You can edit them before saving." aria-label="Voice note text"></textarea>
@@ -1122,6 +1277,20 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
       case 'reset-guide': delete me().guide; dlg.close(); break;
       case 'edit-budget': return openBudget(id);
       case 'mic': return toggleMic(el);
+      case 'spot-add': {
+        const sp = SPOTTED[el.dataset.pid].find(x => x.id === el.dataset.sid);
+        state.insights = state.insights || {};
+        state.insights[el.dataset.pid] = insightsFor(el.dataset.pid).concat({ id: uid(), text: sp.text, source: sp.app, by: state.viewer, at: Date.now() });
+        state.spotDone = state.spotDone || {}; state.spotDone[state.viewer] = [...spotDone(), sp.id];
+        toast('Added from ' + sp.app); break;
+      }
+      case 'spot-skip': state.spotDone = state.spotDone || {}; state.spotDone[state.viewer] = [...spotDone(), el.dataset.sid]; break;
+      case 'toggle-app': {
+        state.apps = state.apps || {};
+        const cur = myApps(), app = el.dataset.app;
+        state.apps[state.viewer] = el.checked ? [...new Set([...cur, app])] : cur.filter(a => a !== app); break;
+      }
+      case 'del-insight': state.insights[el.dataset.pid] = insightsFor(el.dataset.pid).filter(i => i.id !== el.dataset.iid); break;
       case 'del-note': { const k = `${state.viewer}:${el.dataset.pid}`; state.notes[k] = state.notes[k].filter(n => n.id !== el.dataset.nid); break; }
       case 'clear-budget': delete state.budgets[`${state.viewer}:${id}`]; dlg.close(); break;
       case 'close': return dlg.close();
@@ -1169,6 +1338,13 @@ label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; h
         toast(`Voice note saved to your notepad for ${P(addFor).name}`);
       }
       dlg.close();
+    } else if (kind === 'insight') {
+      const text = (d.text || '').trim(); if (!text) return;
+      const pid = form.dataset.id;
+      state.insights = state.insights || {};
+      if (rec) { rec.abort(); rec = null; }
+      state.insights[pid] = insightsFor(pid).concat({ id: uid(), text, source: form.text.dataset.voice === '1' ? 'Voice note' : 'Typed', by: state.viewer, at: Date.now() });
+      toast(`Added — other givers can see it, ${P(pid).name} can’t`);
     } else if (kind === 'note') {
       const text = (d.text || '').trim(); if (!text) return;
       if (rec) { rec.abort(); rec = null; }
